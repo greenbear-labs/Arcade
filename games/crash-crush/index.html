@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1B1F27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crash &amp; Crush">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="canonical" href="https://arcade.greenbearlabs.com/games/crash-crush/">
+<meta name="description" content="Drive toy cars around a scrapyard, grab coins, and smash them in crushers, shredders and more.">
+<link rel="icon" href="icons/icon-192.png">
+<title>Crash &amp; Crush</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap">
+<style>
+/* Layout: full-bleed 3D stage; UI panels dock left on wide screens, bottom on phones; toy-blister-card look */
+:root{
+  --hazard:#FFC41F; --ink:#0E1117; --asphalt:#1B1F27; --signal:#FF5A1F; --sky:#8FD3FF;
+  --paper:#FFF8E6; --steel:#3A4150; --muted:#A9B2C3; --good:#38D46A; --bad:#FF4B4B;
+  --display:'Bungee','Arial Black',Impact,system-ui,sans-serif;
+  --body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--asphalt);color:var(--paper);font-family:var(--body);overflow:hidden;position:fixed;inset:0;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#stage,#stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+/* ---------- panels ---------- */
+.screen{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none;
+  padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.panel{pointer-events:auto;background:var(--ink);border:3px solid #000;border-radius:18px;width:min(430px,100%);
+  max-height:100%;display:flex;flex-direction:column;box-shadow:0 10px 0 rgba(0,0,0,.35);overflow:hidden}
+.panel::before{content:"";flex:none;height:14px;background:repeating-linear-gradient(-45deg,var(--hazard) 0 14px,#16181D 14px 28px)}
+.panel-in{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0}
+@media (max-width:760px), (max-aspect-ratio:1/1){
+  .screen{align-items:flex-end;justify-content:center}
+  .panel{width:min(560px,100%);max-height:60%}
+}
+.logo{font-family:var(--display);font-size:clamp(2.1rem,5vw,3rem);line-height:.92;margin:0;color:var(--hazard);text-wrap:balance;
+  text-shadow:3px 3px 0 #000}
+.logo span{color:var(--signal);display:block}
+.tag{margin:0;color:var(--muted);font-size:.98rem;line-height:1.4}
+h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);letter-spacing:.01em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.btn{font-family:var(--display);font-size:1.15rem;padding:14px 16px;border-radius:12px;border:3px solid #000;
+  background:var(--hazard);color:var(--ink);box-shadow:0 5px 0 #000;cursor:pointer;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;transition:transform .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.btn small{font-family:var(--body);font-weight:600;font-size:.8rem;opacity:.75}
+.btn.alt{background:var(--signal);color:#fff}
+.btn.ghost{background:transparent;color:var(--paper);border-color:var(--paper);box-shadow:0 5px 0 rgba(255,255,255,.18)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.den{color:var(--muted);font-size:.95rem;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;padding:4px 0}
+.btn.slim{font-size:.95rem;padding:10px 14px}
+.coinpill{display:inline-flex;align-items:center;gap:8px;background:#000;border:3px solid var(--hazard);border-radius:999px;
+  padding:3px 14px 3px 5px;font-family:var(--display);font-size:1.2rem;color:var(--hazard);font-variant-numeric:tabular-nums;width:max-content}
+.coin-ico{width:22px;height:22px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#FFE89A,#FFC41F 55%,#C98A00);border:2px solid #8a5d00}
+
+/* character + car cards */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{background:#1E232D;border:3px solid #2C3240;border-radius:12px;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pick[aria-pressed="true"]{border-color:var(--hazard);background:#2A2615}
+.pick b{font-family:var(--display);font-size:.95rem;font-weight:400}
+.sw{display:flex;gap:4px}.sw i{width:14px;height:14px;border-radius:3px;border:1px solid #000}
+.cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.carcard{background:#1E232D;border:3px solid #2C3240;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.carcard.sel{border-color:var(--hazard);background:#2A2615}
+.cardpick{position:relative;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
+.thumb{width:100%;aspect-ratio:16/10;object-fit:contain;display:block;border-radius:9px;background:radial-gradient(ellipse at 50% 70%,#46506A,#232937 72%)}
+.cardpick b,.pick b.nm{font-family:var(--display);font-weight:400;font-size:.92rem;line-height:1.1}
+.carcard.locked .thumb{filter:grayscale(1) brightness(.5)}
+.lock{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:#000;color:var(--hazard);
+  font-family:var(--display);font-size:.8rem;padding:6px 10px;border-radius:8px;border:2px solid var(--hazard)}
+.lock svg{width:14px;height:16px}
+.cardfoot{display:flex}
+.price{font-family:var(--display);font-size:.85rem;display:flex;align-items:center;gap:5px;padding:6px 2px}
+.price.own{color:var(--good)}
+.buy{flex:1;font-family:var(--display);font-size:.95rem;padding:9px 8px;border-radius:9px;border:2px solid #000;background:var(--hazard);color:var(--ink);
+  box-shadow:0 3px 0 #000;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.buy:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.buy[disabled]{background:#2C3240;color:var(--muted);box-shadow:none;cursor:not-allowed;font-size:.78rem}
+.coin-ico.sm{width:15px;height:15px;border-width:1.5px}
+.side-action{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(340px,calc(100% - 32px))}
+.sa-name{font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);color:#fff;text-shadow:3px 3px 0 #000;text-align:right;line-height:1}
+.sa-sub{font-size:.95rem;color:var(--paper);background:rgba(14,17,23,.75);padding:4px 10px;border-radius:8px}
+.btn.big{font-size:1.5rem;padding:18px 28px;justify-content:center}
+@media (max-width:760px), (max-aspect-ratio:1/1){ .side-action{bottom:calc(60% + 14px)} .btn.big{font-size:1.2rem;padding:14px 20px} }
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none}
+.hud-tl{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px}
+.carbox{background:rgba(14,17,23,.8);border-radius:10px;padding:8px 10px;width:180px}
+.carname{font-family:var(--display);font-size:.78rem;margin-bottom:6px}
+.hpbar{height:10px;background:#3a4150;border-radius:6px;overflow:hidden}
+.hpbar i{display:block;height:100%;width:100%;background:var(--good);transition:width .2s,background .2s}
+.hud-tr{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hud-btns{display:flex;gap:8px;pointer-events:auto}
+.chip{font-family:var(--display);font-size:.85rem;padding:9px 13px;border-radius:9px;border:2px solid #000;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #000;cursor:pointer}
+#minimap{width:140px;height:140px;border-radius:12px;background:rgba(14,17,23,.7);border:2px solid rgba(255,255,255,.18)}
+.speedo{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);text-align:center;
+  font-family:var(--display);color:#fff;text-shadow:2px 2px 0 #000}
+.speedo b{font-size:2rem;font-weight:400;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.speedo span{font-size:.7rem;letter-spacing:.12em}
+.hint{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(14,17,23,.82);
+  padding:8px 14px;border-radius:10px;font-size:.9rem;white-space:nowrap;transition:opacity .6s}
+#hud[data-mode="yard"] .drive-only{display:none!important}
+@media (max-width:620px){ #minimap{width:104px;height:104px} .carbox{width:140px} .hint{display:none} }
+
+#toast{position:absolute;left:0;right:0;top:22%;text-align:center;pointer-events:none;font-family:var(--display);
+  font-size:clamp(1.8rem,6vw,3.4rem);color:var(--hazard);-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000;opacity:0}
+#toast.show{animation:pop 1.6s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}12%{opacity:1;transform:scale(1.12) rotate(2deg)}22%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+
+/* ---------- touch controls ---------- */
+#touch{position:absolute;inset:0;pointer-events:none}
+#stick{position:absolute;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:170px;height:170px;border-radius:50%;
+  background:rgba(14,17,23,.45);border:3px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--paper);border:3px solid #000;box-shadow:0 4px 0 #000}
+.pedals{position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:flex-end;pointer-events:auto}
+.pedal{width:96px;height:120px;border-radius:18px;border:3px solid #000;box-shadow:0 6px 0 #000;font-family:var(--display);font-size:1.1rem;touch-action:none}
+.pedal.go{background:var(--good);color:#06210F;height:150px}
+.pedal.back{background:var(--bad);color:#fff;width:80px;height:96px}
+.pedal.on{transform:translateY(5px);box-shadow:0 1px 0 #000}
+.pedal.drift{background:var(--sky);color:var(--ink);width:80px;height:70px;font-size:.8rem}
+@media (max-width:620px){ #stick{width:130px;height:130px} #knob{width:60px;height:60px;margin:-30px 0 0 -30px} .pedal{width:74px;height:100px} .pedal.go{height:120px} .pedal.back,.pedal.drift{width:62px} }
+
+/* ---------- yard tray ---------- */
+#scrYard{align-items:flex-end;justify-content:center}
+#scrYard .panel{width:min(880px,100%);max-height:42%}
+#scrYard .panel-in{gap:10px;padding:12px 16px 16px}
+.tray{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.tray .pick{flex:none;width:132px;padding:6px;scroll-snap-align:start;gap:4px}
+.tray .pick b.nm{font-size:.78rem;text-align:center}
+.machines{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.machines .btn{flex:1 0 128px;justify-content:center;text-align:center;padding:12px 8px;font-size:.95rem;scroll-snap-align:start}
+.machines .btn.m2{background:#38D46A}.machines .btn.m3{background:#2E9BFF;color:#fff}
+.lbl{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin:0}
+.pan{position:absolute;top:38%;width:58px;height:58px;border-radius:50%;border:3px solid #000;background:var(--paper);color:var(--ink);
+  font-family:var(--display);font-size:1.5rem;box-shadow:0 4px 0 #000;pointer-events:auto;cursor:pointer;display:grid;place-items:center}
+#panL{left:max(16px,env(safe-area-inset-left,0px))}#panR{right:max(16px,env(safe-area-inset-right,0px))}
+
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.4rem;color:var(--hazard);background:var(--asphalt);text-align:center;padding:20px}
+@media (prefers-reduced-motion:reduce){#toast.show{animation-duration:2.2s}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+
+  <div id="hud" hidden>
+    <div class="hud-tl">
+      <div class="coinpill"><span class="coin-ico"></span><b id="hudCoins">0</b></div>
+      <div class="carbox drive-only"><div class="carname" id="hudCar">Pocket Coupe</div><div class="hpbar"><i id="hudHp"></i></div></div>
+    </div>
+    <div class="hud-tr">
+      <div class="hud-btns"><button class="chip" id="btnMute" type="button">Sound on</button><button class="chip" id="btnMenu" type="button">Menu</button></div>
+      <canvas id="minimap" class="drive-only" width="280" height="280"></canvas>
+    </div>
+    <div class="speedo drive-only" id="speedo"><b id="hudSpeed">0</b><span>SPEED</span></div>
+    <div class="hint drive-only" id="hint">Arrows or WASD to drive · Space to drift · R to reset</div>
+  </div>
+
+  <div id="touch" hidden>
+    <div id="stick"><div id="knob"></div></div>
+    <div class="pedals">
+      <button class="pedal drift" data-k="drift" type="button">DRIFT</button>
+      <button class="pedal back" data-k="back" type="button">BACK</button>
+      <button class="pedal go" data-k="gas" type="button">GO</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <section class="screen" id="scrMenu" hidden>
+    <div class="panel"><div class="panel-in">
+      <h1 class="logo">Crash<span>&amp; Crush</span></h1>
+      <p class="tag">Drive toy cars around the scrapyard, grab coins, and feed your ride to the crusher. Smash cars to unlock bigger, faster ones.</p>
+      <div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div>
+      <button class="btn" id="btnDrive" type="button">Drive <small>Open world</small></button>
+      <button class="btn alt" id="btnYard" type="button">Smash Yard <small>Drop cars in machines</small></button>
+      <button class="btn ghost" id="btnGarage" type="button">Garage <small>Unlock cars</small></button>
+      <a class="den" id="denLink" href="../../index.html" hidden>&larr; Back to the arcade</a>
+    </div></div>
+  </section>
+
+  <section class="screen" id="scrChar" hidden>
+    <div class="panel"><div class="panel-in">
+      <div class="row spread"><h2>Pick your driver</h2><div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div></div>
+      <div class="grid3" id="charGrid"></div>
+      <div class="row">
+        <button class="btn ghost slim" id="charBack" type="button">Back</button>
+        <button class="btn slim" id="charNext" type="button" style="flex:1">Next: pick a car</button>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="screen" id="scrCar" hidden>
+    <div class="panel"><div class="panel-in">
+      <div class="row spread"><h2 id="carTitle">Pick your car</h2><div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div></div>
+      <div class="cars" id="carList"></div>
+      <div class="row"><button class="btn ghost slim" id="carBack" type="button">Back</button></div>
+    </div></div>
+    <div class="side-action">
+      <div class="sa-name" id="saName"></div>
+      <div class="sa-sub" id="saSub"></div>
+      <button class="btn big" id="carGo" type="button">Start driving</button>
+    </div>
+  </section>
+
+  <section class="screen" id="scrYard" hidden>
+    <div class="panel"><div class="panel-in">
+      <p class="lbl">1. Pick a car to smash</p>
+      <div class="tray" id="yardTray"></div>
+      <p class="lbl">2. Drop it in a machine</p>
+      <div class="machines">
+        <button class="btn" data-m="crusher" type="button">Crusher</button>
+        <button class="btn alt" data-m="shredder" type="button">Shredder</button>
+        <button class="btn ghost" data-m="tower" type="button">Drop Tower</button>
+        <button class="btn m2" data-m="hammer" type="button">Mega Hammer</button>
+        <button class="btn m3" data-m="saw" type="button">Spin Saw</button>
+        <button class="btn alt" data-m="rocket" type="button">Rocket Launch</button>
+      </div>
+    </div></div>
+    <button class="pan" id="panL" type="button" aria-label="Scroll left">&lsaquo;</button>
+    <button class="pan" id="panR" type="button" aria-label="Scroll right">&rsaquo;</button>
+  </section>
+
+  <div id="loading">Loading the scrapyard…</div>
+</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>

@@ -695,6 +695,37 @@
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy + 8, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.arc(cx - 6, cy - 20, 2.5, 0, Math.PI * 2); ctx.arc(cx + 6, cy - 20, 2.5, 0, Math.PI * 2); ctx.fill();
     },
+    "crash-crush"(ctx, t) {
+      // A toy car rolls into the scrapyard crusher; the press slams, the car flattens, sparks fly, then a fresh car rolls in.
+      ctx.fillStyle = "#cdb07a"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#3b3f48"; ctx.fillRect(0, 150, W, 40);
+      const cyc = t % 3, x0 = 120;
+      // crusher frame
+      ctx.fillStyle = "#ffc41f"; ctx.fillRect(70, 30, 10, 140); ctx.fillRect(160, 30, 10, 140); ctx.fillRect(64, 24, 112, 14);
+      const slam = cyc < 1.2 ? 0 : cyc < 1.35 ? (cyc - 1.2) / 0.15 : cyc < 2.1 ? 1 : Math.max(0, 1 - (cyc - 2.1) / 0.6);
+      const headY = 44 + slam * 82;
+      ctx.fillStyle = "#c9ced6"; ctx.fillRect(114, 38, 12, headY - 38);
+      ctx.fillStyle = "#59606e"; ctx.fillRect(82, headY, 76, 18);
+      for (let i = 0; i < 76; i += 12) { ctx.fillStyle = "#16181d"; ctx.fillRect(82 + i, headY + 14, 6, 4); ctx.fillStyle = "#ffc41f"; ctx.fillRect(88 + i, headY + 14, 6, 4); }
+      // the car: drives in, gets flattened, then disappears
+      const cx = cyc < 1 ? -40 + (x0 + 40) * Math.min(1, cyc / 0.9) : x0;
+      const flat = cyc >= 1.35 && cyc < 2.6;
+      if (cyc < 2.6) {
+        const ch = flat ? 8 : 22, cy = 170 - ch - 6;
+        ctx.fillStyle = "#e8302a"; ctx.fillRect(cx - 26, cy, 52, ch);
+        ctx.fillStyle = "#fff"; ctx.fillRect(cx - 26, cy + ch / 2 - 2, 52, 4);
+        if (!flat) { ctx.fillStyle = "rgba(168,220,255,.8)"; ctx.fillRect(cx - 14, cy - 12, 26, 12); ctx.fillStyle = "#e8302a"; ctx.fillRect(cx - 15, cy - 14, 28, 3); }
+        ctx.fillStyle = "#1a1a1e"; ctx.beginPath(); ctx.arc(cx - 16, 166, flat ? 4 : 7, 0, 7); ctx.arc(cx + 16, 166, flat ? 4 : 7, 0, 7); ctx.fill();
+      }
+      if (cyc >= 1.35 && cyc < 1.8) { // sparks and coins
+        const k = (cyc - 1.35) / 0.45;
+        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.fillStyle = i % 2 ? "#ffe14d" : "#ff8a1f"; ctx.fillRect(x0 + Math.cos(a) * 60 * k, 150 + Math.sin(a) * 30 * k - 20 * k, 4, 4); }
+        ctx.fillStyle = "#ffc41f"; ctx.beginPath(); ctx.arc(x0, 120 - k * 70, 7, 0, 7); ctx.fill();
+      }
+      ctx.font = "9px 'Press Start 2P', monospace"; ctx.textAlign = "center";
+      ctx.fillStyle = "#1b1f27"; ctx.fillText(cyc >= 1.35 && cyc < 2.6 ? "CRUSHED! +25" : "CRASH & CRUSH", 120, 14);
+      ctx.textAlign = "start";
+    },
     soon(ctx) {
       const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
       const d = img.data;
