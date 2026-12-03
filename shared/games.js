@@ -178,4 +178,14 @@ window.ARCADE_GAMES = [
     // Toddler lane racer (plain HTML/canvas, sound made in code). It installs as a tablet app and plays offline; no scores.
     meta: "AGES 2+",
   },
+  {
+    slug: "crash-crush",
+    added: "2026-12-02",
+    title: "Crash & Crush",
+    tagline: "Drive toy cars around the scrapyard, grab coins, then feed them to the crusher, shredder, wrecking ball and more. Smash cars to unlock bigger, faster ones.",
+    controls: "Tablet touch or keys",
+    color: "#ffc41f",
+    // three.js car-smashing game made for tablets. It installs as a tablet app and plays offline; coins and cars save in the player's browser.
+    meta: "6 CARS",
+  },
 ];
