@@ -240,6 +240,17 @@ const Sound = (() => {
       noise({ type: 'bandpass', f0: 1100, dur: 1.6, vol: 0.2, q: 0.6, a: 0.2 });
       for (let i = 0; i < 10; i++) tone({ type: 'triangle', f0: r(900, 1500), f1: r(1500, 2200), dur: 0.14, vol: 0.06, at: 0.1 + i * 0.11 + Math.random() * 0.05 });
     },
+    // animal voices for the band's silly reactions
+    oink() { [0, 0.22].forEach(at => { tone({ type: 'sawtooth', f0: 260, f1: 180, dur: 0.16, vol: 0.2, lp: 900, vib: 40, vibRate: 40, at }); noise({ type: 'bandpass', f0: 500, dur: 0.12, vol: 0.18, q: 3, at }); }); },
+    baa() { tone({ type: 'sawtooth', f0: 420, f1: 380, dur: 0.7, vol: 0.18, lp: 1600, vib: 50, vibRate: 11, a: 0.03 }); },
+    hoot() { [0, 0.3].forEach(at => tone({ type: 'sine', f0: 420, f1: 380, dur: 0.24, vol: 0.32, a: 0.04, at })); tone({ type: 'sine', f0: 430, f1: 360, dur: 0.5, vol: 0.32, a: 0.04, at: 0.62 }); },
+    ookaak() { [0, 0.2].forEach(at => tone({ type: 'triangle', f0: 380, f1: 760, dur: 0.16, vol: 0.24, at })); [0.45, 0.68].forEach(at => tone({ type: 'sawtooth', f0: 900, f1: 500, dur: 0.18, vol: 0.14, lp: 2200, at })); },
+    cluck() { for (let i = 0; i < 4; i++) tone({ type: 'square', f0: 700 + i * 40, f1: 520, dur: 0.06, vol: 0.12, lp: 2200, at: i * 0.11 }); tone({ type: 'sawtooth', f0: 600, f1: 1000, dur: 0.3, vol: 0.12, lp: 2200, at: 0.5 }); },
+    yawn() { tone({ type: 'sawtooth', f0: 330, f1: 160, dur: 1.1, vol: 0.16, lp: 900, a: 0.2, vib: 6, vibRate: 5 }); },
+    hiccup() { tone({ f0: 500, f1: 1300, dur: 0.07, vol: 0.32 }); },
+    peep() { [0, 0.14, 0.28].forEach(at => tone({ f0: 2600, f1: 3200, dur: 0.06, vol: 0.16, at })); },
+    crack() { noise({ type: 'bandpass', f0: 2500, dur: 0.05, vol: 0.4, q: 2 }); noise({ type: 'bandpass', f0: 1800, dur: 0.06, vol: 0.3, q: 2, at: 0.09 }); },
+    disco() { tone({ type: 'square', f0: 200, f1: 1600, dur: 0.6, vol: 0.08, lp: 2500 }); fx.sparkle(); },
     tvtune() { [72, 76, 79, 84, 79, 76, 72, 67].forEach((m, i) => tone({ type: 'square', f0: 440 * Math.pow(2, (m - 69) / 12), dur: 0.1, vol: 0.09, lp: 2600, at: i * 0.11 })); },
   };
 
@@ -271,6 +282,22 @@ const Sound = (() => {
       tone(B({ type: 'square', f0: midi(m), dur: d, vol: 0.04, lp: 1600, abs: t + 0.03, a: 0.03 }));
     },
     shaker(t, v = 1) { noise(B({ type: 'bandpass', f0: 6500, dur: 0.06, vol: 0.16 * v, q: 1.2, abs: t, a: 0.01 })); },
+    piano(t, notes, v = 1) {
+      notes.forEach(m => {
+        tone(B({ type: 'triangle', f0: midi(m), dur: 0.5, vol: 0.16 * v, abs: t, a: 0.003 }));
+        tone(B({ type: 'sine', f0: midi(m) * 2, dur: 0.18, vol: 0.05 * v, abs: t, a: 0.003 }));
+      });
+    },
+    violin(t, m, d = 0.6) {
+      tone(B({ type: 'sawtooth', f0: midi(m), dur: d, vol: 0.12, lp: 2400, abs: t, a: 0.12, vib: 6, vibRate: 5.8 }));
+      tone(B({ type: 'triangle', f0: midi(m), dur: d, vol: 0.1, abs: t, a: 0.1, vib: 6, vibRate: 5.8 }));
+    },
+    bongo(t, hi, v = 1) { tone(B({ f0: hi ? 520 : 340, f1: hi ? 400 : 250, dur: 0.12, vol: 0.4 * v, abs: t, a: 0.002 })); noise(B({ type: 'bandpass', f0: hi ? 2500 : 1600, dur: 0.02, vol: 0.12 * v, q: 2, abs: t })); },
+    cowbell(t, v = 1) { [540, 800].forEach(f => tone(B({ type: 'square', f0: f, dur: 0.18, vol: 0.07 * v, lp: 3000, abs: t, a: 0.002 }))); },
+    kazoo(t, m, d = 0.2) { tone(B({ type: 'sawtooth', f0: midi(m), dur: d, vol: 0.13, lp: 1700, abs: t, a: 0.02, vib: 9, vibRate: 30 })); tone(B({ type: 'square', f0: midi(m) * 1.005, dur: d, vol: 0.05, lp: 1200, abs: t, a: 0.02 })); },
+    slide(t, up, d = 0.6) { tone(B({ type: 'sine', f0: up ? 600 : 1800, f1: up ? 1800 : 600, dur: d, vol: 0.26, abs: t, a: 0.03, vib: 8, vibRate: 7 })); },
+    horn(t) { tone(B({ type: 'sawtooth', f0: 380, f1: 340, dur: 0.18, vol: 0.2, lp: 1500, abs: t })); tone(B({ type: 'square', f0: 392, f1: 350, dur: 0.18, vol: 0.06, lp: 1200, abs: t })); },
+    chicken(t) { tone(B({ type: 'sawtooth', f0: 700, f1: 1500, dur: 0.12, vol: 0.14, lp: 3000, abs: t, vib: 60, vibRate: 35 })); tone(B({ type: 'sawtooth', f0: 1500, f1: 500, dur: 0.35, vol: 0.14, lp: 3000, abs: t + 0.12, vib: 80, vibRate: 35 })); },
     sing(t, m, d = 0.6) {
       tone(B({ type: 'triangle', f0: midi(m) * 0.92, f1: midi(m), dur: 0.08, vol: 0.12, abs: t, a: 0.02 }));
       tone(B({ type: 'triangle', f0: midi(m), dur: d, vol: 0.22, abs: t + 0.06, a: 0.06, vib: 7, vibRate: 5.5, lp: 2600 }));
