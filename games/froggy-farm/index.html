@@ -819,6 +819,16 @@
     <circle class="star" cx="1520" cy="330" r="4" style="animation-delay:-1.8s"/><circle class="star" cx="120" cy="330" r="4" style="animation-delay:-.3s"/><circle class="star" cx="1340" cy="170" r="3" style="animation-delay:-2s"/>
   </g>
   <circle cx="190" cy="200" r="46" fill="#fff4c2" opacity=".9"/>
+  <!-- the hot-air balloon: tap it for silly instruments -->
+  <g id="bd-balloon" class="tap" data-act="balloon" transform="translate(330,240)"><g class="anim"><g class="bd-balloon-bob">
+    <circle r="80" fill="transparent"/>
+    <path d="M-22 40 L-14 72 M22 40 L14 72" stroke="#8a5a2a" stroke-width="3"/>
+    <path d="M0 -58 Q56 -58 56 -6 Q56 26 18 46 H-18 Q-56 26 -56 -6 Q-56 -58 0 -58Z" fill="#ff5c8a" stroke="#c23160" stroke-width="4"/>
+    <path d="M0 -58 Q-24 -30 -18 46 M0 -58 Q24 -30 18 46" stroke="#ffe14d" stroke-width="10" fill="none"/>
+    <path d="M0 -58 Q-24 -30 -18 46 M0 -58 Q24 -30 18 46" stroke="#c23160" stroke-width="3" fill="none" opacity=".4"/>
+    <rect x="-17" y="70" width="34" height="24" rx="5" fill="#c98a4b" stroke="#8a5a2a" stroke-width="4"/>
+    <path d="M-6 70 l4 -14 l6 12 M8 70 l-2 -12" stroke="#5cb3ff" stroke-width="4" stroke-linecap="round"/>
+  </g></g></g>
   <path d="M0 610 Q 300 520 640 580 T 1600 540 V900 H0Z" fill="#6aa94f"/>
 
   <!-- the band shell: tap the curtains -->
@@ -839,7 +849,7 @@
   <!-- the disco ball comes down when the whole band plays -->
   <g id="bd-disco" transform="translate(930,-160)" pointer-events="none">
     <path d="M0 -400 V-46" stroke="#e8e8f0" stroke-width="4"/>
-    <circle r="48" fill="url(#bd-ballshine)" stroke="#8a96a8" stroke-width="4"/>
+    <circle r="48" fill="url(#bd-ballshine)" stroke="#8a96a8" stroke-width="4" class="tap" data-act="disco" pointer-events="visiblePainted"/>
     <g class="bd-facets" stroke="#8a96a8" stroke-width="2" fill="none" opacity=".8">
       <path d="M-48 0 H48 M-42 -22 H42 M-42 22 H42 M-26 -40 H26 M-26 40 H26"/>
       <path d="M0 -48 Q-24 0 0 48 M0 -48 Q24 0 0 48 M0 -48 Q-46 0 0 48 M0 -48 Q46 0 0 48"/>
@@ -874,10 +884,10 @@
   <!-- the lion bandleader (mascot): tap him to change the beat -->
   <g id="bd-lion" class="tap" data-act="lion" transform="translate(315,800) scale(.8)"><g class="anim bd-lion-anim">
     <ellipse cy="4" rx="140" ry="22" fill="#000" opacity=".14"/>
-    <rect x="-118" y="-62" width="236" height="62" rx="12" fill="#5b8fd9" stroke="#3f6fb8" stroke-width="5"/>
-    <path d="M-118 -40 H118" stroke="#ffd34d" stroke-width="8"/>
-    <path class="bd-ltail" d="M60 -110 Q140 -110 138 -190" stroke="#ffc24d" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <circle cx="140" cy="-198" r="18" fill="#ff9a2e" stroke="#d96a00" stroke-width="4"/>
+    <g data-act="lion-stomp"><rect x="-118" y="-62" width="236" height="62" rx="12" fill="#5b8fd9" stroke="#3f6fb8" stroke-width="5"/>
+    <path d="M-118 -40 H118" stroke="#ffd34d" stroke-width="8"/></g>
+    <g data-act="lion-tail"><g class="bd-ltail"><path d="M60 -110 Q140 -110 138 -190" stroke="#ffc24d" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <circle cx="140" cy="-198" r="18" fill="#ff9a2e" stroke="#d96a00" stroke-width="4"/><circle cx="140" cy="-170" r="40" fill="transparent"/></g></g>
     <ellipse cx="-36" cy="-78" rx="30" ry="22" fill="#ffc24d" stroke="#d99a1e" stroke-width="5"/>
     <ellipse cx="36" cy="-78" rx="30" ry="22" fill="#ffc24d" stroke="#d99a1e" stroke-width="5"/>
     <path d="M-82 -110 Q-88 -230 0 -236 Q88 -230 82 -110 Q80 -84 0 -84 Q-80 -84 -82 -110Z" fill="#e63b4b" stroke="#a61f30" stroke-width="5"/>
@@ -922,6 +932,7 @@
   </g></g>
 
   <g id="bd-band"></g>
+  <g id="bd-props"></g>
   <g id="bd-fx" pointer-events="none"></g>
   <g id="bd-bubbles" pointer-events="none"></g>
 </svg>

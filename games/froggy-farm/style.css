@@ -239,8 +239,12 @@ html, body {
 @keyframes sweep { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
 #bd-disco .bd-facets { animation: facets .8s linear infinite; }
 @keyframes facets { 50% { opacity: .3; } }
-#bd-footlights circle { fill: #ffe9a6; }
-#band.party #bd-footlights circle { animation: footlights .9s steps(1) infinite; }
-#band.party #bd-footlights circle:nth-child(odd) { animation-delay: -.45s; }
+#bd-footlights .bd-fl { fill: #ffe9a6; transform-box: fill-box; transform-origin: 50% 50%; }
+#band.party #bd-footlights .bd-fl { animation: footlights .9s steps(1) infinite; }
+#band.party #bd-footlights .bd-fl:nth-child(odd) { animation-delay: -.45s; }
 @keyframes footlights { 0% { fill: #ff5c8a; } 33% { fill: #5cb3ff; } 66% { fill: #7ee06a; } }
 #band.party .bd-bglow { animation: glow 1s ease-in-out infinite; }
+#bd-balloon .bd-balloon-bob { animation: gbob 4s ease-in-out infinite; }
+#band .bd-float { animation: gbob 2.4s ease-in-out infinite; }
+#band .bd-wag { animation: wag .9s ease-in-out infinite; transform-origin: 50px -40px; }
+#bd-disco circle { transform-box: fill-box; transform-origin: 50% 50%; }
