@@ -182,10 +182,10 @@ window.ARCADE_GAMES = [
     slug: "crash-crush",
     added: "2026-12-02",
     title: "Crash & Crush",
-    tagline: "Drive toy cars around the scrapyard, grab coins, then feed them to the crusher, shredder, wrecking ball and more. Smash cars to unlock bigger, faster ones.",
+    tagline: "Drive toy cars around the scrapyard or Red Rock Canyon, grab coins, launch off a giant ramp into crates, pins and TNT, then feed your cars to the crusher and shredder. Smash cars to unlock bigger, faster ones.",
     controls: "Tablet touch or keys",
     color: "#ffc41f",
     // three.js car-smashing game made for tablets. It installs as a tablet app and plays offline; coins and cars save in the player's browser.
-    meta: "6 CARS",
+    meta: "10 CARS",
   },
 ];

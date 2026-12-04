@@ -1,5 +1,5 @@
 // Bump VERSION whenever you upload new game files so iPads pick up the update.
-const VERSION = 'crash-crush-v2';
+const VERSION = 'crash-crush-v3';
 const CORE = ['./', 'index.html', 'game.js', 'three.min.js', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
