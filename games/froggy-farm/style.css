@@ -206,3 +206,41 @@ html, body {
 #bunny .bn-thirsty { animation: gbob 1.2s ease-in-out infinite; }
 #bunny .bn-sprout-sway { animation: sway 3s ease-in-out infinite; }
 @keyframes sway { 50% { transform: rotate(4deg); } }
+
+/* animal band */
+#bd-lion .mouth-open, #bd-lion .happy-eye, #bd-lion .sleepy-eye { display: none; }
+#bd-lion.open .mouth-open { display: inline; }
+#bd-lion.open .mouth-closed { display: none; }
+#bd-lion.giggle .happy-eye, #bd-lion.sleepy:not(.giggle) .sleepy-eye { display: inline; }
+#bd-lion.giggle .bd-leyes, #bd-lion.sleepy .bd-leyes { display: none; }
+#bd-lion .bd-plume { animation: sway 2s ease-in-out infinite; }
+#band.fast #bd-lion .bd-plume { animation-duration: .35s; }
+#bd-lion .bd-ltail { animation: wag 2.6s ease-in-out infinite; transform-origin: 60px -110px; }
+#band .bd-mus .m-open, #band .bd-mus .shades { display: none; }
+#band .bd-mus .open .m-open { display: inline; }
+#band .bd-mus .open .m-closed { display: none; }
+#band .bd-mus .cool .shades { display: inline; }
+#band .bd-mus .cool .bd-eyes { display: none; }
+#band .bd-mus.held .anim { transform: scale(1.06); }
+#band .eye { transform-box: fill-box; transform-origin: 50% 50%; }
+#bd-stars { opacity: 0; transition: opacity 1.2s; }
+#bd-shade { opacity: 0; transition: opacity 1.2s; }
+#band.sleepy #bd-stars { opacity: 1; }
+#band.sleepy #bd-shade { opacity: .38; }
+#band .bd-spot { transition: opacity .4s; }
+#band .bd-spot > g { animation: spotglow 1.6s ease-in-out infinite; }
+#band.dragging .bd-spot > g { animation-duration: .6s; }
+#band .bd-spot.bd-target > g { animation: none; transform: scale(1.25); }
+@keyframes spotglow { 50% { opacity: .45; } }
+#bd-beams { transition: opacity 1s; }
+#band.party #bd-beams { opacity: .28; }
+#band .bd-sweep { transform-origin: 930px 210px; animation: sweep 3.2s ease-in-out infinite alternate; }
+#band .bd-sweep.b { animation-duration: 4.1s; animation-direction: alternate-reverse; }
+@keyframes sweep { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+#bd-disco .bd-facets { animation: facets .8s linear infinite; }
+@keyframes facets { 50% { opacity: .3; } }
+#bd-footlights circle { fill: #ffe9a6; }
+#band.party #bd-footlights circle { animation: footlights .9s steps(1) infinite; }
+#band.party #bd-footlights circle:nth-child(odd) { animation-delay: -.45s; }
+@keyframes footlights { 0% { fill: #ff5c8a; } 33% { fill: #5cb3ff; } 66% { fill: #7ee06a; } }
+#band.party .bd-bglow { animation: glow 1s ease-in-out infinite; }

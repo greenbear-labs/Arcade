@@ -2,9 +2,9 @@
  * the Web Audio API, so there are no audio files to download or license. */
 const Sound = (() => {
   'use strict';
-  let ctx = null, master, sfxBus, musicBus, noiseBuf;
+  let ctx = null, master, sfxBus, musicBus, bandBus, noiseBuf;
   let musicEnabled = true, musicTimer = null, mood = 'day', step = 0, nextTime = 0;
-  const MUSIC_VOL = 0.16, DUCK_VOL = 0.05;
+  const MUSIC_VOL = 0.16, DUCK_VOL = 0.05, BAND_VOL = 0.5, BAND_DUCK = 0.22;
 
   function init() {
     if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
@@ -19,6 +19,7 @@ const Sound = (() => {
     master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.75; sfxBus.connect(master);
     musicBus = ctx.createGain(); musicBus.gain.value = MUSIC_VOL; musicBus.connect(master);
+    bandBus = ctx.createGain(); bandBus.gain.value = BAND_VOL; bandBus.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -60,8 +61,8 @@ const Sound = (() => {
 
   function noise(o) {
     if (!ctx) return;
-    const { dur = 0.2, vol = 0.3, type = 'lowpass', f0 = 1000, f1 = f0, q = 1, at = 0, a = 0.005 } = o;
-    const t = ctx.currentTime + at;
+    const { dur = 0.2, vol = 0.3, type = 'lowpass', f0 = 1000, f1 = f0, q = 1, at = 0, a = 0.005, abs = null, out = sfxBus } = o;
+    const t = abs != null ? abs : ctx.currentTime + at;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf; src.loop = true;
     const f = ctx.createBiquadFilter();
@@ -70,7 +71,7 @@ const Sound = (() => {
     if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = ctx.createGain();
     env(g, t, a, vol, dur);
-    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.connect(f); f.connect(g); g.connect(out);
     src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
   }
 
@@ -226,7 +227,55 @@ const Sound = (() => {
     sizzle() { noise({ type: 'highpass', f0: 3000, f1: 6000, dur: 0.9, vol: 0.16, a: 0.05 }); tone({ type: 'sawtooth', f0: 600, f1: 1400, dur: 0.5, vol: 0.08, lp: 2400, vib: 30, vibRate: 20 }); },
     pull() { tone({ f0: 200, f1: 900, dur: 0.22, vol: 0.3, vib: 20, vibRate: 30 }); tone({ f0: 300, f1: 1300, dur: 0.08, vol: 0.32, at: 0.22 }); },
     shakeoff() { for (let i = 0; i < 5; i++) noise({ type: 'bandpass', f0: r(1200, 2400), dur: 0.08, vol: 0.2, q: 2, at: i * 0.08 }); },
+    // animal band
+    roar() { tone({ type: 'sawtooth', f0: 230, f1: 150, dur: 0.55, vol: 0.26, lp: 1100, vib: 22, vibRate: 26, a: 0.04 }); noise({ type: 'bandpass', f0: 700, f1: 400, dur: 0.5, vol: 0.14, q: 1.5 }); },
+    bigroar() { tone({ type: 'sawtooth', f0: 190, f1: 105, dur: 1.0, vol: 0.32, lp: 1300, vib: 30, vibRate: 30, a: 0.06 }); noise({ type: 'bandpass', f0: 900, f1: 300, dur: 0.9, vol: 0.2, q: 1.2, a: 0.05 }); },
+    drumroll() {
+      for (let i = 0; i < 18; i++) noise({ type: 'bandpass', f0: 1900, dur: 0.06, vol: 0.12 + i * 0.012, q: 1.4, at: i * 0.045 });
+      noise({ type: 'highpass', f0: 4500, f1: 3000, dur: 1.3, vol: 0.3, at: 0.85 });
+      tone({ f0: 70, f1: 40, dur: 0.3, vol: 0.5, at: 0.85 });
+    },
+    swoosh() { noise({ type: 'bandpass', f0: 400, f1: 1800, dur: 0.5, vol: 0.2, q: 0.8, a: 0.08 }); },
+    crowd() {
+      noise({ type: 'bandpass', f0: 1100, dur: 1.6, vol: 0.2, q: 0.6, a: 0.2 });
+      for (let i = 0; i < 10; i++) tone({ type: 'triangle', f0: r(900, 1500), f1: r(1500, 2200), dur: 0.14, vol: 0.06, at: 0.1 + i * 0.11 + Math.random() * 0.05 });
+    },
     tvtune() { [72, 76, 79, 84, 79, 76, 72, 67].forEach((m, i) => tone({ type: 'square', f0: 440 * Math.pow(2, (m - 69) / 12), dur: 0.1, vol: 0.09, lp: 2600, at: i * 0.11 })); },
+  };
+
+  /* ---------- the animal band's instruments: each plays at an exact time (t) ---------- */
+  const B = o => Object.assign({ out: bandBus }, o);
+  const inst = {
+    kick(t) { tone(B({ f0: 150, f1: 42, dur: 0.28, vol: 0.95, abs: t, a: 0.002 })); noise(B({ type: 'lowpass', f0: 2000, dur: 0.03, vol: 0.25, abs: t })); },
+    snare(t, v = 1) { noise(B({ type: 'bandpass', f0: 1900, dur: 0.16, vol: 0.38 * v, q: 0.8, abs: t })); tone(B({ type: 'triangle', f0: 230, f1: 170, dur: 0.08, vol: 0.25 * v, abs: t })); },
+    hat(t, v = 1) { noise(B({ type: 'highpass', f0: 7000, dur: 0.04, vol: 0.13 * v, abs: t })); },
+    crash(t) { noise(B({ type: 'highpass', f0: 5000, f1: 3500, dur: 1.1, vol: 0.22, abs: t })); },
+    tom(t, m) { tone(B({ f0: midi(m), f1: midi(m) * 0.7, dur: 0.22, vol: 0.55, abs: t, a: 0.003 })); },
+    tuba(t, m, d = 0.3) {
+      tone(B({ type: 'sawtooth', f0: midi(m), dur: d, vol: 0.32, lp: 520, abs: t, a: 0.025, vib: 2, vibRate: 5 }));
+      tone(B({ type: 'sine', f0: midi(m), dur: d, vol: 0.4, abs: t, a: 0.02 }));
+    },
+    strum(t, notes, v = 1) {
+      notes.forEach((m, i) => {
+        tone(B({ type: 'triangle', f0: midi(m), dur: 0.32, vol: 0.16 * v, abs: t + i * 0.018, a: 0.003 }));
+        tone(B({ type: 'sawtooth', f0: midi(m), dur: 0.12, vol: 0.06 * v, lp: 2600, abs: t + i * 0.018, a: 0.003 }));
+      });
+    },
+    xylo(t, m, v = 1) {
+      tone(B({ type: 'sine', f0: midi(m), dur: 0.32, vol: 0.3 * v, abs: t, a: 0.002 }));
+      tone(B({ type: 'sine', f0: midi(m) * 4, dur: 0.05, vol: 0.07 * v, abs: t, a: 0.002 }));
+    },
+    trumpet(t, m, d = 0.2) {
+      tone(B({ type: 'sawtooth', f0: midi(m) * 0.97, f1: midi(m), dur: 0.05, vol: 0.13, lp: 1800, abs: t, a: 0.02 }));
+      tone(B({ type: 'sawtooth', f0: midi(m), dur: d, vol: 0.17, lp: 2300, abs: t + 0.03, a: 0.03, vib: 5, vibRate: 6 }));
+      tone(B({ type: 'square', f0: midi(m), dur: d, vol: 0.04, lp: 1600, abs: t + 0.03, a: 0.03 }));
+    },
+    shaker(t, v = 1) { noise(B({ type: 'bandpass', f0: 6500, dur: 0.06, vol: 0.16 * v, q: 1.2, abs: t, a: 0.01 })); },
+    sing(t, m, d = 0.6) {
+      tone(B({ type: 'triangle', f0: midi(m) * 0.92, f1: midi(m), dur: 0.08, vol: 0.12, abs: t, a: 0.02 }));
+      tone(B({ type: 'triangle', f0: midi(m), dur: d, vol: 0.22, abs: t + 0.06, a: 0.06, vib: 7, vibRate: 5.5, lp: 2600 }));
+      tone(B({ type: 'sine', f0: midi(m) * 2, dur: d, vol: 0.05, abs: t + 0.06, a: 0.08, vib: 14, vibRate: 5.5 }));
+    },
   };
 
   /* ---------- music: a tiny looping tune, cheerful by day and a lullaby by night ---------- */
@@ -267,6 +316,8 @@ const Sound = (() => {
 
   function schedule() {
     const song = SONGS[mood];
+    // a game that makes its own music (the band) turns the background tune off
+    if (!song) { nextTime = ctx.currentTime + 0.1; return; }
     while (nextTime < ctx.currentTime + 0.3) {
       const m = song.mel[step % song.mel.length];
       if (m != null) tone({ type: song.wave, f0: midi(m), dur: song.dt * 1.8, vol: song.vol, a: 0.02, abs: nextTime, out: musicBus, lp: song.lp || 0 });
@@ -293,6 +344,13 @@ const Sound = (() => {
     play(name, ...args) { try { if (ctx && fx[name]) fx[name](...args); } catch (e) {} },
     setMusic(on) { musicEnabled = on; if (on) startMusic(); else stopMusic(); },
     setMood(m) { mood = m; },
-    duck(on) { if (ctx) musicBus.gain.setTargetAtTime(on ? DUCK_VOL : MUSIC_VOL, ctx.currentTime, 0.08); },
+    duck(on) {
+      if (!ctx) return;
+      musicBus.gain.setTargetAtTime(on ? DUCK_VOL : MUSIC_VOL, ctx.currentTime, 0.08);
+      bandBus.gain.setTargetAtTime(on ? BAND_DUCK : BAND_VOL, ctx.currentTime, 0.08);
+    },
+    // the band game schedules its own notes ahead of time on the audio clock
+    time() { return ctx && ctx.state === 'running' ? ctx.currentTime : null; },
+    inst(name, t, ...args) { try { if (ctx && inst[name]) inst[name](t, ...args); } catch (e) {} },
   };
 })();

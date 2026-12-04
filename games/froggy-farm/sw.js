@@ -3,13 +3,14 @@
  * offline, it answers from the saved copy. It only ever touches its own caches, because
  * it can share a website with other games. */
 const PREFIX = 'froggy-farm-';
-const CACHE = PREFIX + 'v13';
+const CACHE = PREFIX + 'v14';
 const ASSETS = [
   './', './index.html', './style.css', './js/audio.js', './js/app.js', './js/kit.js', './js/games/frog.js', './js/games/icecream.js',
   './js/games/pumpkin.js',
   './js/games/carwash.js',
   './js/games/robot.js',
   './js/games/bunny.js',
+  './js/games/band.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 self.addEventListener('install', e => {
