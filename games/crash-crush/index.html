@@ -150,11 +150,59 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
   font-family:var(--display);font-size:1.5rem;box-shadow:0 4px 0 #000;pointer-events:auto;cursor:pointer;display:grid;place-items:center}
 #panL{left:max(16px,env(safe-area-inset-left,0px))}#panR{right:max(16px,env(safe-area-inset-right,0px))}
 
+/* driver portraits + maps */
+.pick .thumb.face{aspect-ratio:1;width:100%;max-width:110px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mapcard{background:#1E232D;border:3px solid #2C3240;border-radius:14px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
+.mapcard[aria-pressed="true"]{border-color:var(--hazard);background:#2A2615}
+.mapcard canvas{width:100%;aspect-ratio:1;border-radius:9px;display:block}
+.mapcard b{font-family:var(--display);font-weight:400;font-size:.95rem;line-height:1.1}
+.mapcard span{font-size:.8rem;color:var(--muted);line-height:1.3}
+.btn.blue{background:#2E9BFF;color:#fff}
+
+/* ramp launch */
+#scrRamp{display:block}
+.ramp-tl{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ramp-tr{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));pointer-events:auto}
+.rscore{background:rgba(14,17,23,.82);border-radius:12px;padding:6px 14px;font-family:var(--display);display:flex;flex-direction:column;line-height:1;width:max-content}
+.rscore span{font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
+.rscore b{font-weight:400;font-size:2rem;color:var(--hazard);font-variant-numeric:tabular-nums}
+.rscore b.bump{animation:bump .35s ease-out}
+@keyframes bump{40%{transform:scale(1.3)}}
+.rstats{display:flex;gap:10px;font-family:var(--display);font-size:.85rem;color:#fff;text-shadow:2px 2px 0 #000}
+.ramp-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 32px));max-height:none}
+.ramp-panel .panel-in{padding:12px 16px 16px;gap:10px}
+.tpicks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.tpick{flex:1 0 104px;background:#1E232D;border:3px solid #2C3240;border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;scroll-snap-align:start;text-align:left}
+.tpick[aria-pressed="true"]{border-color:var(--hazard);background:#2A2615}
+.tpick i{width:26px;height:26px;border-radius:7px;border:2px solid #000}
+.tpick b{font-family:var(--display);font-weight:400;font-size:.85rem;line-height:1.1}
+.tpick small{font-size:.75rem;color:var(--muted)}
+.btn.launch{justify-content:center;background:var(--good);color:#06210F}
+#rampCtl{position:absolute;inset:0;pointer-events:none}
+.rc-steer{position:absolute;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;pointer-events:auto}
+.rc-boost{position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:auto}
+.rbtn{width:96px;height:96px;border-radius:18px;border:3px solid #000;box-shadow:0 6px 0 #000;background:var(--paper);color:var(--ink);font-family:var(--display);font-size:1.6rem;touch-action:none;cursor:pointer}
+.rbtn.boost{width:150px;height:130px;background:var(--signal);color:#fff;font-size:1.4rem}
+.rbtn.on{transform:translateY(5px);box-shadow:0 1px 0 #000}
+.fuel{width:150px;height:14px;border-radius:8px;background:rgba(14,17,23,.8);border:2px solid #000;overflow:hidden}
+.fuel i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--signal),var(--hazard))}
+.rc-hint{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;background:rgba(14,17,23,.82);padding:8px 14px;border-radius:10px;font-size:.9rem;width:max-content;max-width:calc(100% - 300px);text-align:center}
+.res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));max-height:calc(100% - 32px)}
+@media (min-width:761px) and (min-aspect-ratio:1/1){ .res{left:auto;right:max(24px,env(safe-area-inset-right,0px));transform:translateY(-50%)} }
+.rr-score{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rr-score b{font-family:var(--display);font-weight:400;font-size:3rem;color:var(--hazard);line-height:1;font-variant-numeric:tabular-nums}
+.rr-score span{font-family:var(--display);font-size:.9rem;color:var(--muted)}
+.rr-score span.new{color:var(--good)}
+.rr-rows div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2C3240}
+.rr-rows b{font-variant-numeric:tabular-nums}
+.rr-bonus{margin:8px 0 0;color:var(--hazard);font-weight:600;font-size:.9rem;line-height:1.4}
+.rr-coins{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:1.3rem;color:var(--hazard)}
+@media (max-width:620px){ .rbtn{width:74px;height:80px} .rbtn.boost{width:120px;height:110px} .fuel{width:120px} .rc-hint{display:none} .rscore b{font-size:1.6rem} }
+
 #loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.4rem;color:var(--hazard);background:var(--asphalt);text-align:center;padding:20px}
 @media (prefers-reduced-motion:reduce){#toast.show{animation-duration:2.2s}}
 </style>
-  <!-- Arcade: Vercel Web Analytics (cookieless visitor and page counts; see /privacy.html) -->
-  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div id="app">
@@ -187,9 +235,10 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
   <section class="screen" id="scrMenu" hidden>
     <div class="panel"><div class="panel-in">
       <h1 class="logo">Crash<span>&amp; Crush</span></h1>
-      <p class="tag">Drive toy cars around the scrapyard, grab coins, and feed your ride to the crusher. Smash cars to unlock bigger, faster ones.</p>
+      <p class="tag">Drive toy cars around wild tracks, grab coins, launch off the big ramp, and feed your ride to the crusher. Smash cars to unlock bigger, faster ones.</p>
       <div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div>
       <button class="btn" id="btnDrive" type="button">Drive <small>Open world</small></button>
+      <button class="btn blue" id="btnRamp" type="button">Ramp Launch <small>Fly into stuff</small></button>
       <button class="btn alt" id="btnYard" type="button">Smash Yard <small>Drop cars in machines</small></button>
       <button class="btn ghost" id="btnGarage" type="button">Garage <small>Unlock cars</small></button>
       <a class="den" id="denLink" href="../../index.html" hidden>&larr; Back to the arcade</a>
@@ -218,6 +267,47 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <div class="sa-sub" id="saSub"></div>
       <button class="btn big" id="carGo" type="button">Start driving</button>
     </div>
+  </section>
+
+  <section class="screen" id="scrMap" hidden>
+    <div class="panel"><div class="panel-in">
+      <div class="row spread"><h2>Pick a map</h2><div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div></div>
+      <div class="maps" id="mapGrid"></div>
+      <div class="row">
+        <button class="btn ghost slim" id="mapBack" type="button">Back</button>
+        <button class="btn slim" id="mapGo" type="button" style="flex:1;justify-content:center">Start driving</button>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="screen" id="scrRamp" hidden>
+    <div class="ramp-tl">
+      <div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div>
+      <div class="rscore"><span>SCORE</span><b id="rampScore">0</b></div>
+      <div class="rstats"><span id="rampDist">0 m</span><span><b id="rampSpeed">0</b> mph</span></div>
+    </div>
+    <div class="ramp-tr"><button class="chip" id="rampMenu" type="button">Menu</button></div>
+    <div class="panel ramp-panel" id="rampPanel"><div class="panel-in">
+      <div class="row spread"><p class="lbl">Pick what to smash at the bottom</p><button class="chip" id="rampCar" type="button">Car: <span id="rampCarName"></span></button></div>
+      <div class="tpicks" id="rampPick"></div>
+      <button class="btn big launch" id="rampLaunch" type="button">LAUNCH!</button>
+    </div></div>
+    <div id="rampCtl" hidden>
+      <div class="rc-steer"><button class="rbtn" data-r="left" type="button" aria-label="Steer left">&#9664;</button><button class="rbtn" data-r="right" type="button" aria-label="Steer right">&#9654;</button></div>
+      <div class="rc-boost" id="rampBoostRow"><div class="fuel"><i id="rampFuel"></i></div><button class="rbtn boost" data-r="boost" type="button">BOOST</button></div>
+      <p class="rc-hint">Hold BOOST (or &uarr;) to go faster. Steer with &#9664; &#9654; to hit the green pads.</p>
+    </div>
+    <div class="panel res" id="rampRes" hidden><div class="panel-in">
+      <h2>Crash report</h2>
+      <div class="rr-score"><b id="rrScore">0</b><span id="rrBest">Best: 0</span></div>
+      <div class="rr-rows" id="rrRows"></div>
+      <div class="rr-coins"><span class="coin-ico"></span><b id="rrCoins">+0</b> coins</div>
+      <button class="btn big launch" id="rampAgain" type="button">Go again</button>
+      <div class="row">
+        <button class="btn ghost slim" id="rampResCar" type="button" style="flex:1;justify-content:center">Change car</button>
+        <button class="btn ghost slim" id="rampResMenu" type="button" style="flex:1;justify-content:center">Menu</button>
+      </div>
+    </div></div>
   </section>
 
   <section class="screen" id="scrYard" hidden>

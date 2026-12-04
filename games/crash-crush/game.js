@@ -18,8 +18,9 @@ if (!window.THREE) { $('#loading').textContent = 'The 3D engine did not load. Ch
 const KEY = 'crash-crush-save-v1';
 const save = (() => {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) return s; } catch (e) {}
-  return { v: 1, coins: 0, owned: ['coupe'], char: 0, car: 'coupe', muted: false };
+  return { v: 1, coins: 0, owned: ['coupe'], char: 0, car: 'coupe', muted: false, map: 'scrap', rampBest: {} };
 })();
+if (!save.rampBest) save.rampBest = {}; if (!save.map) save.map = 'scrap';
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------------- data ---------------- */
@@ -34,10 +35,14 @@ const CHARS = [
 const CARS = [
   { id: 'coupe',   name: 'Pocket Coupe', price: 0,   color: 0xE8302A, accent: 0xFFFFFF, pattern: 'stripes', style: 'coupe',  len: 4.2, wid: 2.1, h: .8, clear: .35, wf: .5,  wr: .5,  speed: 30, accel: 20, grip: 2.3, hp: 100, mult: 1,   rim: 0xD9DDE3 },
   { id: 'rod',     name: 'Flame Rod',    price: 60,  color: 0x17171C, accent: 0xFF7A1A, pattern: 'flames',  style: 'rod',    len: 4.4, wid: 2.0, h: .7, clear: .3,  wf: .42, wr: .72, speed: 36, accel: 24, grip: 2.2, hp: 90,  mult: 1.4, rim: 0xF0F0F0 },
+  { id: 'kart',    name: 'Shark Kart',   price: 120, color: 0x26C6DA, accent: 0xFFFFFF, pattern: 'stripes', style: 'kart',   len: 3.4, wid: 1.9, h: .45, clear: .25, wf: .42, wr: .48, speed: 40, accel: 30, grip: 2.9, hp: 60,  mult: 1.6, rim: 0xFFC41F },
   { id: 'stomper', name: 'Mud Stomper',  price: 150, color: 0x7BD23B, accent: 0x5B3A1E, pattern: 'mud',     style: 'truck',  len: 4.4, wid: 2.3, h: .9, clear: 1.05, wf: 1.0, wr: 1.0, speed: 29, accel: 22, grip: 2.0, hp: 180, mult: 1.8, rim: 0xFFC41F },
   { id: 'racer',   name: 'Zip Racer',    price: 260, color: 0x1F6FEB, accent: 0xFFFFFF, pattern: 'number',  style: 'racer',  len: 4.8, wid: 2.2, h: .5, clear: .25, wf: .5,  wr: .58, speed: 44, accel: 28, grip: 2.7, hp: 70,  mult: 2.2, rim: 0x222222 },
+  { id: 'scoop',   name: 'Scoop Truck',  price: 340, color: 0xFF9ECF, accent: 0xFFFFFF, pattern: 'checks',  style: 'scoop',  len: 4.6, wid: 2.2, h: .8, clear: .4,  wf: .55, wr: .55, speed: 27, accel: 17, grip: 2.0, hp: 220, mult: 2.6, rim: 0xFFFFFF },
   { id: 'van',     name: 'Box Van',      price: 420, color: 0xFFC41F, accent: 0x1B1F27, pattern: 'checks',  style: 'van',    len: 4.6, wid: 2.2, h: .8, clear: .4,  wf: .55, wr: .55, speed: 26, accel: 16, grip: 1.9, hp: 240, mult: 3,   rim: 0xD9DDE3 },
+  { id: 'limo',    name: 'Mega Limo',    price: 600, color: 0x6A2FBF, accent: 0xFFC41F, pattern: 'stripes', style: 'limo',   len: 6.4, wid: 2.2, h: .75, clear: .35, wf: .5, wr: .5,  speed: 38, accel: 22, grip: 2.1, hp: 200, mult: 3.5, rim: 0xFFC41F },
   { id: 'rocket',  name: 'Gold Rocket',  price: 800, color: 0xE9B949, accent: 0x2E9BFF, pattern: 'flames',  style: 'rocket', len: 4.7, wid: 2.0, h: .6, clear: .3,  wf: .5,  wr: .55, speed: 52, accel: 34, grip: 2.6, hp: 90,  mult: 4,   rim: 0xFFFFFF },
+  { id: 'monster', name: 'Lava Monster', price: 1000, color: 0xD3261E, accent: 0x111111, pattern: 'flames', style: 'truck',  len: 4.6, wid: 2.4, h: .95, clear: 1.5, wf: 1.4, wr: 1.4, speed: 40, accel: 28, grip: 2.2, hp: 300, mult: 5,   rim: 0xFF8A1F },
 ];
 const carById = id => CARS.find(c => c.id === id) || CARS[0];
 
@@ -53,6 +58,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
 const driveCam = new THREE.PerspectiveCamera(62, 1, .1, 900);
+const rampCam = new THREE.PerspectiveCamera(58, 1, .1, 900);
 const yardCam = new THREE.PerspectiveCamera(48, 1, .1, 600);
 const showCam = new THREE.PerspectiveCamera(40, 1, .1, 300);
 
@@ -189,6 +195,29 @@ function buildCar(def, ch) {
       glass(W * .9, 1.05, L * .36, 0, top + .52, L * .3);
       parts.push(mesh(box(W * .92, .12, L * .38), col, 0, top + 1.08, L * .3, body));
       seat = { z: L * .3, y: top - .05 }; height = top + 1.5;
+      break;
+    case 'kart':
+      parts.push(mesh(box(W * .5, .7, .25), dark, 0, top + .35, -L * .22, body));
+      parts.push(mesh(box(.12, .9, .9), accM, 0, top + .45, -L * .42, body));
+      [-1, 1].forEach(s => { const p = mesh(cyl(.1, .8), chrome, s * .35, top + .1, -L / 2 - .2, body); p.rotation.x = Math.PI / 2; parts.push(p); });
+      parts.push(mesh(box(W * 1.1, .14, .4), accM, 0, cl + .12, L / 2 + .15, body));
+      seat = { z: -L * .06, y: top - .15 }; height = top + 1.05;
+      break;
+    case 'scoop': {
+      parts.push(mesh(box(W, 1.45, L * .6), mats, 0, top + .72, -L * .2, body));
+      glass(W * .9, 1.05, L * .36, 0, top + .52, L * .3);
+      parts.push(mesh(box(W * .92, .12, L * .38), col, 0, top + 1.08, L * .3, body));
+      const c = mesh(cone(.55, 1.3), M(0xE0A15A), 0, top + 2.1, -L * .2, body); c.rotation.x = Math.PI; parts.push(c);
+      parts.push(mesh(new THREE.SphereGeometry(.68, 14, 10), M(0xFF77C8), 0, top + 2.85, -L * .2, body));
+      parts.push(mesh(new THREE.SphereGeometry(.18, 8, 6), RED, 0, top + 3.55, -L * .2, body));
+      seat = { z: L * .3, y: top - .05 }; height = top + 3.6;
+      break;
+    }
+    case 'limo':
+      glass(W * .84, .9, L * .62, 0, top + .45, -L * .04);
+      parts.push(mesh(box(W * .88, .12, L * .64), col, 0, top + .95, -L * .04, body));
+      parts.push(mesh(box(.5, .08, .5), chrome, 0, top + 1.03, -L * .3, body));
+      seat = { z: L * .18, y: top - .1 }; height = top + 1.05;
       break;
     case 'rocket': {
       const rk = mesh(cyl(.5, 1.8), chrome, 0, top + .45, -L * .36, body); rk.rotation.x = Math.PI / 2; parts.push(rk);
@@ -575,45 +604,93 @@ class RocketPad extends Machine {
 }
 
 /* ================= DRIVE WORLD ================= */
-const D = { built: false, colliders: [], coins: [], ramps: [] };
+let D = { built: false, colliders: [], coins: [], ramps: [] };
+const MAPS = {};
 const P = { obj: null, x: 0, z: 0, y: 0, vy: 0, vx: 0, vz: 0, h: 0, steer: 0, hp: 100, grounded: true, busy: false, respawnT: 0, smokeT: 0, focus: null, hitCd: 0, look: new THREE.Vector3() };
 const RW = 7;
+function trackSamples(ctrl) {
+  const curve = new THREE.CatmullRomCurve3(ctrl.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'catmullrom', .5);
+  const N = 480, raw = curve.getSpacedPoints(N), T = [];
+  for (let i = 0; i < N; i++) { const a = raw[(i - 1 + N) % N], b = raw[(i + 1) % N]; let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz); tx /= l; tz /= l; T.push({ x: raw[i].x, z: raw[i].z, tx, tz, nx: -tz, nz: tx }); }
+  return T;
+}
+const MAP_DEFS = {
+  scrap: {
+    name: 'Scrapyard Loop', blurb: 'Junk piles, the crusher, the shredder, a wrecking ball and a brick wall.',
+    sky: 0xA9DCF7, ground: '#CDB07A', speck: ['rgba(120,90,50,.2)', 'rgba(255,240,210,.2)'], road: 0x3B3F48, curb: [0xE8302A, 0xF4F4F4], dash: 0xFFD54A, wall: 0x9AA0A8,
+    ctrl: [[0, -125], [70, -118], [125, -80], [135, -10], [110, 45], [135, 100], [80, 135], [10, 120], [-50, 140], [-115, 115], [-138, 40], [-120, -40], [-75, -105]],
+    ramps: [60, 150, 255, 330, 420], big: [3],
+    dots: [[45, -55, '#FFC41F', 'C'], [-60, 10, '#FF5A1F', 'S'], [22, 62, '#E8A07A', 'W'], [{ t: 205 }, null, '#C9CED6', 'B']],
+    keepOut: [[45, -55, 16], [-60, 10, 20], [-45, 10, 12], [22, 62, 18], [22, 45, 10]],
+    setup(S, T) {
+      D.crusher = new Crusher(S, 45, -55, 0);
+      D.shredder = new Shredder(S, -60, 10, Math.PI / 2);
+      D.machines = [D.crusher, D.shredder];
+      D.captors = [{ m: D.crusher, base: 25 }, { m: D.shredder, base: 30 }];
+      const wall = new CrashWall(S, 22, 62), ball = new WreckBall(S, T[205]);
+      D.extras = [wall, ball];
+      D.colliders.push(...D.crusher.colliders(), ...D.shredder.colliders(), wall.collider, ...ball.colliders());
+      for (let i = 0; i < 12; i++) addCoin(-35 + (i % 4) * 3, 1.3, 6 + ((i / 4) | 0) * 4, 1);
+    },
+    decor: 'junk',
+  },
+  canyon: {
+    name: 'Red Rock Canyon', blurb: 'Big jumps, TNT barrels, a spinning smasher and tall red rocks.',
+    sky: 0xF7C89B, ground: '#D9894E', speck: ['rgba(140,60,20,.22)', 'rgba(255,220,170,.22)'], road: 0x6B5040, curb: [0xFF7A1A, 0xFFF3DD], dash: 0xFFFFFF, wall: 0xB5653A,
+    ctrl: [[0, -150], [90, -140], [150, -60], [100, 0], [150, 70], [110, 145], [20, 110], [-40, 150], [-120, 130], [-150, 40], [-90, -10], [-150, -80], [-90, -140]],
+    ramps: [40, 110, 190, 270, 350, 430], big: [1, 4],
+    dots: [[-30, 50, '#FFC41F', 'C'], [40, -60, '#FF5A1F', 'S'], [-35, -45, '#E8A07A', 'W'], [{ t: 150 }, null, '#FF4B4B', 'X'], [{ t: 300 }, null, '#C9CED6', 'B'], [0, 10, '#E8302A', 'T']],
+    keepOut: [[-30, 50, 16], [40, -60, 20], [40, -72, 12], [-35, -45, 18], [-35, -62, 10], [0, 10, 16]],
+    setup(S, T) {
+      D.crusher = new Crusher(S, -30, 50, 0);
+      D.shredder = new Shredder(S, 40, -60, Math.PI);
+      D.machines = [D.crusher, D.shredder];
+      D.captors = [{ m: D.crusher, base: 25 }, { m: D.shredder, base: 30 }];
+      const wall = new CrashWall(S, -35, -45), ball = new WreckBall(S, T[300]), spin = new Spinner(S, T[150]);
+      D.extras = [wall, ball, spin];
+      D.colliders.push(...D.crusher.colliders(), ...D.shredder.colliders(), wall.collider, ...ball.colliders(), spin.collider);
+      const tnt = (x, z) => { const b = new TNT(S, x, z); D.extras.push(b); D.colliders.push(b.col); };
+      [30, 230, 395].forEach((i, k) => { const p = T[i], s = k % 2 ? 1 : -1; for (let j = 0; j < 3; j++) tnt(p.x + p.nx * s * (2.5 + j * .1) + p.tx * j * 2.2, p.z + p.nz * s * (2.5 + j * .1) + p.tz * j * 2.2); });
+      for (let i = 0; i < 9; i++) tnt(-4 + (i % 3) * 4, 6 + ((i / 3) | 0) * 4);
+      for (let i = 0; i < 10; i++) addCoin(-8 + i * 1.8, 1.3, -2, 1);
+    },
+    decor: 'canyon',
+  },
+};
 
-function buildDrive() {
+function buildDrive(id) {
+  const M_ = MAP_DEFS[id];
+  D = { built: false, colliders: [], coins: [], ramps: [], id, def: M_, extras: [], machines: [], captors: [] }; MAPS[id] = D;
   const S = new THREE.Scene(); D.S = S;
-  S.background = new THREE.Color(0xA9DCF7); S.fog = new THREE.Fog(0xA9DCF7, 150, 440);
+  S.background = new THREE.Color(M_.sky); S.fog = new THREE.Fog(M_.sky, 150, 440);
   S.add(new THREE.HemisphereLight(0xEAF6FF, 0x9C7A4C, .85));
   const sun = new THREE.DirectionalLight(0xFFF3DD, .75); sun.castShadow = true; sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220 }); S.add(sun); S.add(sun.target); D.sun = sun;
 
-  const gtex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#CDB07A'; x.fillRect(0, 0, w, h); const r = seeded(3); for (let i = 0; i < 1500; i++) { x.fillStyle = r() < .5 ? 'rgba(120,90,50,.2)' : 'rgba(255,240,210,.2)'; x.fillRect(r() * w, r() * h, 2 + r() * 3, 2 + r() * 3); } });
+  const gtex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = M_.ground; x.fillRect(0, 0, w, h); const r = seeded(3); for (let i = 0; i < 1500; i++) { x.fillStyle = M_.speck[r() < .5 ? 0 : 1]; x.fillRect(r() * w, r() * h, 2 + r() * 3, 2 + r() * 3); } });
   gtex.wrapS = gtex.wrapT = THREE.RepeatWrapping; gtex.repeat.set(70, 70);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshLambertMaterial({ map: gtex })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
 
   // track
-  const ctrl = [[0, -125], [70, -118], [125, -80], [135, -10], [110, 45], [135, 100], [80, 135], [10, 120], [-50, 140], [-115, 115], [-138, 40], [-120, -40], [-75, -105]];
-  const curve = new THREE.CatmullRomCurve3(ctrl.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'catmullrom', .5);
-  const N = 480, raw = curve.getSpacedPoints(N); const T = [];
-  for (let i = 0; i < N; i++) { const a = raw[(i - 1 + N) % N], b = raw[(i + 1) % N]; let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz); tx /= l; tz /= l; T.push({ x: raw[i].x, z: raw[i].z, tx, tz, nx: -tz, nz: tx }); }
-  D.T = T;
+  const T = trackSamples(M_.ctrl), N = T.length; D.T = T;
   const pos = [], idx = [];
   T.forEach(p => pos.push(p.x + p.nx * RW, .04, p.z + p.nz * RW, p.x - p.nx * RW, .04, p.z - p.nz * RW));
   for (let i = 0; i < N; i++) { const a = i * 2, b = a + 1, c = ((i + 1) % N) * 2, d = c + 1; idx.push(a, c, b, b, c, d); }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-  const road = new THREE.Mesh(rg, M(0x3B3F48)); road.receiveShadow = true; S.add(road);
+  const road = new THREE.Mesh(rg, M(M_.road)); road.receiveShadow = true; S.add(road);
   const dummy = new THREE.Object3D();
   const curbs = new THREE.InstancedMesh(box(1.1, .22, 2.1), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }), N * 2);
-  const cR = new THREE.Color(0xE8302A), cW = new THREE.Color(0xF4F4F4);
+  const cR = new THREE.Color(M_.curb[0]), cW = new THREE.Color(M_.curb[1]);
   T.forEach((p, i) => [1, -1].forEach((s, j) => { dummy.position.set(p.x + p.nx * (RW + .5) * s, .11, p.z + p.nz * (RW + .5) * s); dummy.rotation.set(0, Math.atan2(p.tx, p.tz), 0); dummy.updateMatrix(); curbs.setMatrixAt(i * 2 + j, dummy.matrix); curbs.setColorAt(i * 2 + j, (i >> 1) % 2 ? cR : cW); }));
   curbs.receiveShadow = true; S.add(curbs);
-  const dash = new THREE.InstancedMesh(box(.35, .05, 2.2), MB(0xFFD54A), Math.ceil(N / 6)); let di = 0;
+  const dash = new THREE.InstancedMesh(box(.35, .05, 2.2), MB(M_.dash), Math.ceil(N / 6)); let di = 0;
   for (let i = 0; i < N; i += 6) { const p = T[i]; dummy.position.set(p.x, .07, p.z); dummy.rotation.set(0, Math.atan2(p.tx, p.tz), 0); dummy.updateMatrix(); dash.setMatrixAt(di++, dummy.matrix); } dash.count = di; S.add(dash);
   const ck = canvasTex(128, 32, (x) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 8, j * 8, 8, 8); } });
   const start = mesh(box(RW * 2, .05, 2.4), new THREE.MeshLambertMaterial({ map: ck }), T[4].x, .08, T[4].z, S); start.rotation.y = Math.atan2(T[4].tx, T[4].tz);
 
   // ramps
-  [60, 150, 255, 330, 420].forEach((i, n) => {
-    const p = T[i], th = Math.atan2(p.tx, p.tz), L = 9, W = 8, H = n === 3 ? 3.6 : 2.4;
+  M_.ramps.forEach((i, n) => {
+    const p = T[i], th = Math.atan2(p.tx, p.tz), big = M_.big.includes(n), L = big ? 11 : 9, W = 8, H = big ? 4.2 : 2.4;
     D.ramps.push({ ox: p.x, oz: p.z, s: Math.sin(th), c: Math.cos(th), L, W, H });
     const v = [-W / 2, 0, 0, W / 2, 0, 0, W / 2, H, L, -W / 2, 0, 0, W / 2, H, L, -W / 2, H, L,
       -W / 2, 0, L, -W / 2, H, L, W / 2, H, L, -W / 2, 0, L, W / 2, H, L, W / 2, 0, L,
@@ -623,51 +700,68 @@ function buildDrive() {
     const st = mesh(box(W, .06, 1.2), HAZ, 0, 0, 0); st.position.set(p.x + p.tx * (L - .6), H + .04, p.z + p.tz * (L - .6)); st.rotation.set(Math.atan2(H, L), th, 0, 'YXZ'); S.add(st);
     for (let k = 0; k < 3; k++) addCoin(p.x + p.tx * (L + 7 + k * 4), H + 3.5 - k * .5, p.z + p.tz * (L + 7 + k * 4), 5);
   });
-  // coins along track
-  const r = seeded(11);
+  const r = seeded(id === 'scrap' ? 11 : 23);
   for (let i = 10; i < N; i += 9) { const p = T[i]; if (D.ramps.some(rp => Math.hypot(rp.ox - p.x, rp.oz - p.z) < 14)) continue; const off = (r() - .5) * 8; addCoin(p.x + p.nx * off, 1.3, p.z + p.nz * off, 1); }
 
-  // machines
-  D.crusher = new Crusher(S, 45, -55, 0);
-  D.shredder = new Shredder(S, -60, 10, Math.PI / 2);
-  D.wall = new CrashWall(S, 22, 62);
-  D.ball = new WreckBall(S, T[205]);
-  D.colliders.push(...D.crusher.colliders(), ...D.shredder.colliders(), D.wall.collider, ...D.ball.colliders());
-  for (let i = 0; i < 12; i++) addCoin(-35 + (i % 4) * 3, 1.3, 6 + ((i / 4) | 0) * 4, 1);
+  M_.setup(S, T);
 
-  // decor: junk piles, tyres, trees, boundary
+  // decor
   const distTrack = (x, z) => { let m = 1e9; for (const p of T) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(m); };
-  const keepOut = [[45, -55, 16], [-60, 10, 20], [-45, 10, 12], [22, 62, 18], [22, 45, 10]];
-  const free = (x, z, rr) => distTrack(x, z) > RW + rr + 3 && keepOut.every(k => Math.hypot(k[0] - x, k[1] - z) > k[2] + rr);
-  const junkCols = [0xE8302A, 0x1F6FEB, 0x7BD23B, 0xFFC41F, 0x9C6ADE, 0xEE8833, 0x8A9099, 0x26C6DA];
-  for (let n = 0, tries = 0; n < 34 && tries < 600; tries++) {
-    const x = (r() - .5) * 440, z = (r() - .5) * 440; if (!free(x, z, 4)) continue; n++;
-    const k = 2 + ((r() * 4) | 0);
-    for (let j = 0; j < k; j++) { const m = mesh(box(4.2, .6, 2.1), M(junkCols[(r() * junkCols.length) | 0]), x + (r() - .5), .3 + j * .62, z + (r() - .5), S); m.rotation.y = r() * TAU; }
-    D.colliders.push({ kind: 'circ', x, z, r: 2.6, top: k * .62 });
-  }
-  for (let n = 0, tries = 0; n < 26 && tries < 400; tries++) {
-    const x = (r() - .5) * 440, z = (r() - .5) * 440; if (!free(x, z, 1.4)) continue; n++;
-    const k = 2 + ((r() * 3) | 0); for (let j = 0; j < k; j++) { const t = mesh(cyl(1, .5), M(0x1A1A1E), x, .25 + j * .5, z, S); t.scale.set(1, 1, 1); }
-    D.colliders.push({ kind: 'circ', x, z, r: 1.1, top: k * .5 });
-  }
-  for (let n = 0, tries = 0; n < 70 && tries < 800; tries++) {
-    const x = (r() - .5) * 470, z = (r() - .5) * 470; if (Math.hypot(x, z) < 150 || !free(x, z, 2)) continue; n++;
-    mesh(cyl(.4, 2.4), M(0x7A5230), x, 1.2, z, S); const c = mesh(cone(2.4, 5.5), M(0x3D8C40), x, 4.8, z, S); c.scale.setScalar(.8 + r() * .5);
-    D.colliders.push({ kind: 'circ', x, z, r: .9, top: 99 });
+  const free = (x, z, rr) => distTrack(x, z) > RW + rr + 3 && M_.keepOut.every(k => Math.hypot(k[0] - x, k[1] - z) > k[2] + rr);
+  if (M_.decor === 'junk') {
+    const junkCols = [0xE8302A, 0x1F6FEB, 0x7BD23B, 0xFFC41F, 0x9C6ADE, 0xEE8833, 0x8A9099, 0x26C6DA];
+    for (let n = 0, tries = 0; n < 34 && tries < 600; tries++) {
+      const x = (r() - .5) * 440, z = (r() - .5) * 440; if (!free(x, z, 4)) continue; n++;
+      const k = 2 + ((r() * 4) | 0);
+      for (let j = 0; j < k; j++) { const m = mesh(box(4.2, .6, 2.1), M(junkCols[(r() * junkCols.length) | 0]), x + (r() - .5), .3 + j * .62, z + (r() - .5), S); m.rotation.y = r() * TAU; }
+      D.colliders.push({ kind: 'circ', x, z, r: 2.6, top: k * .62 });
+    }
+    for (let n = 0, tries = 0; n < 26 && tries < 400; tries++) {
+      const x = (r() - .5) * 440, z = (r() - .5) * 440; if (!free(x, z, 1.4)) continue; n++;
+      const k = 2 + ((r() * 3) | 0); for (let j = 0; j < k; j++) mesh(cyl(1, .5), M(0x1A1A1E), x, .25 + j * .5, z, S);
+      D.colliders.push({ kind: 'circ', x, z, r: 1.1, top: k * .5 });
+    }
+    for (let n = 0, tries = 0; n < 70 && tries < 800; tries++) {
+      const x = (r() - .5) * 470, z = (r() - .5) * 470; if (Math.hypot(x, z) < 150 || !free(x, z, 2)) continue; n++;
+      mesh(cyl(.4, 2.4), M(0x7A5230), x, 1.2, z, S); const c = mesh(cone(2.4, 5.5), M(0x3D8C40), x, 4.8, z, S); c.scale.setScalar(.8 + r() * .5);
+      D.colliders.push({ kind: 'circ', x, z, r: .9, top: 99 });
+    }
+  } else {
+    const rock = [M(0xB5532E), M(0xC9683A), M(0xA0462A)];
+    for (let n = 0, tries = 0; n < 30 && tries < 700; tries++) {
+      const sz = 5 + r() * 9, x = (r() - .5) * 450, z = (r() - .5) * 450; if (!free(x, z, sz * .6)) continue; n++;
+      const hgt = 6 + r() * 16; let y = 0, w = sz;
+      for (let j = 0; j < 3; j++) { const hh = hgt / 3; const m = mesh(box(w, hh, w * (.8 + r() * .4)), rock[(j + n) % 3], x, y + hh / 2, z, S); m.rotation.y = r() * TAU; y += hh; w *= .78; }
+      D.colliders.push({ kind: 'circ', x, z, r: sz * .55, top: 99 });
+    }
+    const cac = M(0x3E8E41);
+    for (let n = 0, tries = 0; n < 50 && tries < 700; tries++) {
+      const x = (r() - .5) * 460, z = (r() - .5) * 460; if (!free(x, z, 1.5)) continue; n++;
+      mesh(cyl(.55, 4.2), cac, x, 2.1, z, S);
+      [-1, 1].forEach(sd => { if (r() < .7) { const hy = 1.5 + r() * 1.5; mesh(box(1.2, .7, .7), cac, x + sd * .9, hy, z, S); mesh(cyl(.4, 1.6), cac, x + sd * 1.4, hy + .8, z, S); } });
+      D.colliders.push({ kind: 'circ', x, z, r: .8, top: 99 });
+    }
   }
   const B = 240;
-  [[0, -B, 2 * B, 2], [0, B, 2 * B, 2], [-B, 0, 2, 2 * B], [B, 0, 2, 2 * B]].forEach(([x, z, w, d]) => { mesh(box(w, 3, d), M(0x9AA0A8), x, 1.5, z, S); D.colliders.push({ kind: 'box', x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top: 99, on: true }); });
+  [[0, -B, 2 * B, 2], [0, B, 2 * B, 2], [-B, 0, 2, 2 * B], [B, 0, 2, 2 * B]].forEach(([x, z, w, d]) => { mesh(box(w, 3, d), M(M_.wall), x, 1.5, z, S); D.colliders.push({ kind: 'box', x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top: 99, on: true }); });
 
-  // minimap base
-  const mm = document.createElement('canvas'); mm.width = mm.height = 280; const x = mm.getContext('2d');
-  const toMap = (wx, wz) => [140 + wx * 280 / 500, 140 + wz * 280 / 500];
-  x.lineWidth = 9; x.strokeStyle = '#596071'; x.lineJoin = 'round'; x.beginPath(); T.forEach((p, i) => { const [a, b] = toMap(p.x, p.z); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); x.stroke();
-  const dot = (wx, wz, c, t) => { const [a, b] = toMap(wx, wz); x.fillStyle = c; x.fillRect(a - 8, b - 8, 16, 16); x.fillStyle = '#000'; x.font = 'bold 12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a, b + 1); };
-  dot(45, -55, '#FFC41F', 'C'); dot(-60, 10, '#FF5A1F', 'S'); dot(22, 62, '#E8A07A', 'W'); dot(T[205].x, T[205].z, '#C9CED6', 'B');
-  D.mmBase = mm; D.mmCtx = $('#minimap').getContext('2d'); D.toMap = toMap;
-
+  const mm = document.createElement('canvas'); mm.width = mm.height = 280;
+  drawMap(mm, M_, T, false);
+  D.mmBase = mm; D.mmCtx = $('#minimap').getContext('2d'); D.toMap = (wx, wz) => [140 + wx * 280 / 500, 140 + wz * 280 / 500];
   D.built = true;
+  return D;
+}
+const mapTracks = {};
+function drawMap(cv, M_, T, preview) {
+  const x = cv.getContext('2d'), W = cv.width, k = W / 500;
+  const toMap = (wx, wz) => [W / 2 + wx * k, W / 2 + wz * k];
+  if (preview) { x.fillStyle = M_.ground; x.fillRect(0, 0, W, W); x.fillStyle = hex(M_.sky); x.globalAlpha = .25; x.fillRect(0, 0, W, W); x.globalAlpha = 1; }
+  x.lineWidth = 9 * W / 280; x.strokeStyle = preview ? hex(M_.road) : '#596071'; x.lineJoin = 'round'; x.beginPath(); T.forEach((p, i) => { const [a, b] = toMap(p.x, p.z); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); x.stroke();
+  const sz = 16 * W / 280;
+  M_.dots.forEach(([dx, dz, c, t]) => {
+    if (typeof dx === 'object') { const p = T[dx.t]; dx = p.x; dz = p.z; }
+    const [a, b] = toMap(dx, dz); x.fillStyle = c; x.fillRect(a - sz / 2, b - sz / 2, sz, sz); x.fillStyle = '#000'; x.font = 'bold ' + Math.round(12 * W / 280) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a, b + 1);
+  });
 }
 function addCoin(x, y, z, val) {
   const m = new THREE.Mesh(COINGEO, COINMAT); m.position.set(x, y, z); m.scale.setScalar(val > 1 ? 1.5 : 1); m.castShadow = true; D.S.add(m);
@@ -744,6 +838,49 @@ class WreckBall {
   }
 }
 
+class TNT {
+  constructor(S, x, z) {
+    this.S = S; this.x = x; this.z = z; this.t = 0;
+    this.g = new THREE.Group(); this.g.position.set(x, 0, z); S.add(this.g);
+    mesh(cyl(.9, 1.8), M(0xD8261E), 0, .9, 0, this.g); mesh(cyl(.93, .3), M(0xFFFFFF), 0, 1.15, 0, this.g); mesh(cyl(.93, .3), M(0xFFFFFF), 0, .55, 0, this.g);
+    mesh(cyl(.15, .5), M(0x222222), 0, 2.0, 0, this.g);
+    this.col = { kind: 'circ', x, z, r: 1.0, top: 1.8, on: true, onHit: () => this.boom() };
+  }
+  boom() {
+    if (!this.col.on) return 'pass';
+    this.col.on = false; this.g.visible = false; this.t = 18;
+    const p = new THREE.Vector3(this.x, 1.2, this.z); fireworks(this.S, p, 26); sparks(this.S, p, 26); for (let i = 0; i < 6; i++) puff(this.S, p.clone().add(new THREE.Vector3(rand(-2, 2), rand(0, 2), rand(-2, 2))));
+    sfx.crunch(1.3); tone('sine', 60, 30, .9, .7); shake = 1.2;
+    const dx = P.x - this.x, dz = P.z - this.z, l = Math.hypot(dx, dz) || 1; P.vx += dx / l * 14; P.vz += dz / l * 14; P.vy = 15; P.grounded = false;
+    const n = Math.round(8 * P.obj.def.mult); award(n, 'KABOOM! +' + n, null, null); damage(18, { x: P.vx, z: P.vz });
+    return 'pass';
+  }
+  update(dt) { if (!this.col.on && (this.t -= dt) <= 0) { this.col.on = true; this.g.visible = true; } }
+}
+class Spinner {
+  constructor(S, p) {
+    this.S = S; this.x = p.x; this.z = p.z; this.a = 0; this.cd = 0;
+    mesh(cyl(.8, 3.2), YEL, p.x, 1.6, p.z, S);
+    this.arm = new THREE.Group(); this.arm.position.set(p.x, 1.5, p.z); S.add(this.arm);
+    mesh(box(18, .9, .9), RED, 0, 0, 0, this.arm); [-1, 1].forEach(s => mesh(box(1.6, 1.4, 1.4), HAZ, s * 8.4, 0, 0, this.arm));
+    const lb = label('SPINNER', '#FF4B4B', '#FFFFFF'); lb.position.set(p.x, 7, p.z); S.add(lb);
+    this.collider = { kind: 'circ', x: p.x, z: p.z, r: 1, top: 99, on: true };
+  }
+  update(dt) {
+    this.a += dt * 1.6; this.arm.rotation.y = this.a; this.cd -= dt;
+    if (!P.obj || P.busy || this.cd > 0 || P.y > 2.6) return;
+    const ax = Math.cos(this.a), az = -Math.sin(this.a), dx = P.x - this.x, dz = P.z - this.z;
+    const t = clamp(dx * ax + dz * az, -9, 9), d = Math.hypot(P.x - (this.x + ax * t), P.z - (this.z + az * t));
+    if (d < 1.9 && Math.abs(t) > 1.2) {
+      this.cd = 1.2; const sg = Math.sign(t), tx = -Math.sin(this.a) * sg, tz = -Math.cos(this.a) * sg;
+      P.vx = tx * 24; P.vz = tz * 24; P.vy = 9; P.grounded = false;
+      sfx.clang(); sfx.crunch(.8); shake = .9; sparks(this.S, new THREE.Vector3(P.x, 1.5, P.z), 18);
+      const n = Math.round(8 * P.obj.def.mult); award(n, 'SPUN OUT! +' + n, D.S, new THREE.Vector3(P.x, 3, P.z));
+      damage(22, { x: P.vx, z: P.vz });
+    }
+  }
+}
+
 function spawnCar(i) {
   const p = D.T[i]; const def = carById(save.car);
   P.obj = buildCar(def, CHARS[save.char] || CHARS[0]); D.S.add(P.obj.root);
@@ -813,7 +950,7 @@ function drivePhysics(dt) {
     if (d >= R) continue;
     if (d < 1e-4) { dx = -nfx; dz = -nfz; d = 1; }
     const nx = dx / d, nz = dz / d; const vn = P.vx * nx + P.vz * nz; const imp = -vn;
-    if (c.onHit && imp > 0) { const r = c.onHit(imp, nx, nz); if (r === 'pass') continue; }
+    if (c.onHit && imp > 0) { const r = c.onHit(imp, nx, nz); if (!P.obj) return; if (r === 'pass') continue; }
     P.x += nx * (R - d); P.z += nz * (R - d);
     if (vn < 0) {
       P.vx -= 1.35 * vn * nx; P.vz -= 1.35 * vn * nz;
@@ -837,8 +974,7 @@ function drivePhysics(dt) {
   if (P.grounded && P.vy > 0 && gh === 0) P.vy = 0;
   // triggers
   if (P.grounded && P.obj) {
-    if (D.crusher.state === 'idle' && D.crusher.inside(P.x, P.z)) return capture(D.crusher, 25);
-    if (D.shredder.state === 'idle' && D.shredder.inside(P.x, P.z)) return capture(D.shredder, 30);
+    for (const c of D.captors) if (c.m.state === 'idle' && c.m.inside(P.x, P.z)) return capture(c.m, c.base);
   }
   // visuals
   const o = P.obj; o.root.position.set(P.x, P.y, P.z); o.root.rotation.y = P.h;
@@ -861,9 +997,8 @@ const tmpV = new THREE.Vector3();
 function driveUpdate(dt) {
   if (!P.busy && P.obj) drivePhysics(dt);
   else if (P.respawnT > 0) { P.respawnT -= dt; if (P.respawnT <= 0) respawnNear(P.respawnAt.x, P.respawnAt.z); }
-  D.crusher.state !== 'idle' && D.crusher.update(dt);
-  D.shredder.update(dt);
-  D.wall.update(dt); D.ball.update(dt);
+  for (const m of D.machines) if (m.state !== 'idle' || m instanceof Shredder) m.update(dt);
+  for (const e of D.extras) e.update(dt);
   for (const c of D.coins) { if (c.on) { c.m.rotation.y += dt * 3; c.m.position.y = c.y + Math.sin(performance.now() / 300 + c.x) * .2; } else if ((c.t -= dt) <= 0) { c.on = true; c.m.visible = true; } }
   updDebris(dt);
   // camera
@@ -947,6 +1082,399 @@ function layoutYard() {
   const fullH = innerHeight * 1.32; yardCam.setViewOffset(innerWidth, fullH, 0, fullH - innerHeight, innerWidth, innerHeight);
 }
 
+/* ================= RAMP LAUNCH ================= */
+const RL = { built: false, state: 'ready', target: 'boxes', objs: [], score: 0, S: null };
+const RLin = { boost: false, left: false, right: false };
+const RG = 24;
+const RAMP_TARGETS = {
+  boxes:    { name: 'Crate Towers', color: '#C98A4B' },
+  pins:     { name: 'Giant Pins',   color: '#FFFFFF' },
+  cars:     { name: 'Car Pyramid',  color: '#2E9BFF' },
+  tnt:      { name: 'TNT Wall',     color: '#E8302A' },
+  bullseye: { name: 'Bullseye',     color: '#FFC41F' },
+  pool:     { name: 'Splash Pool',  color: '#26C6DA' },
+};
+const RAMP_PROF = [[-140, 46], [-124, 46], [-110, 42], [-40, 7], [-20, 3], [-8, 4.6], [0, 8.6]];
+function rampPath() {
+  const c = new THREE.SplineCurve(RAMP_PROF.map(p => new THREE.Vector2(p[0], p[1])));
+  const pts = c.getSpacedPoints(90), seg = [];
+  let s = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], l = a.distanceTo(b);
+    seg.push({ s, l, z0: a.x, y0: a.y, z1: b.x, y1: b.y, ang: Math.atan2(b.y - a.y, b.x - a.x) }); s += l;
+  }
+  return { seg, len: s };
+}
+function pathAt(s) {
+  const P_ = RL.path; s = clamp(s, 0, P_.len - 1e-4);
+  let lo = 0, hi = P_.seg.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P_.seg[m].s <= s) lo = m; else hi = m - 1; }
+  const g = P_.seg[lo], t = (s - g.s) / g.l;
+  return { z: lerp(g.z0, g.z1, t), y: lerp(g.y0, g.y1, t), ang: g.ang };
+}
+
+function buildRamp() {
+  const S = new THREE.Scene(); RL.S = S;
+  S.background = new THREE.Color(0x8FD3FF); S.fog = new THREE.Fog(0x8FD3FF, 180, 420);
+  S.add(new THREE.HemisphereLight(0xEAF6FF, 0x5C7A3C, .85));
+  const sun = new THREE.DirectionalLight(0xFFF3DD, .75); sun.position.set(-40, 90, 30); sun.castShadow = true; sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 70, bottom: -60, near: 1, far: 260 }); sun.target.position.set(0, 0, 40); S.add(sun); S.add(sun.target);
+  RL.path = rampPath();
+
+  const gtex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#7CC152'; x.fillRect(0, 0, w, h); const r = seeded(7); for (let i = 0; i < 1400; i++) { x.fillStyle = r() < .5 ? 'rgba(40,90,30,.22)' : 'rgba(220,255,180,.18)'; x.fillRect(r() * w, r() * h, 2 + r() * 3, 2 + r() * 3); } });
+  gtex.wrapS = gtex.wrapT = THREE.RepeatWrapping; gtex.repeat.set(60, 60);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshLambertMaterial({ map: gtex })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+  const dtex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#C9A26B'; x.fillRect(0, 0, w, h); const r = seeded(4); for (let i = 0; i < 500; i++) { x.fillStyle = r() < .5 ? 'rgba(100,70,30,.25)' : 'rgba(255,240,200,.2)'; x.fillRect(r() * w, r() * h, 3, 3); } });
+  dtex.wrapS = dtex.wrapT = THREE.RepeatWrapping; dtex.repeat.set(4, 18);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(40, 180), new THREE.MeshLambertMaterial({ map: dtex })); strip.rotation.x = -Math.PI / 2; strip.position.set(0, .02, 80); strip.receiveShadow = true; S.add(strip);
+
+  // ramp deck, rails, pillars
+  const deckTex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#E8E2D4'; x.fillRect(0, 0, w, h); x.fillStyle = '#FF5A1F'; x.fillRect(0, 0, 10, h); x.fillRect(w - 10, 0, 10, h); x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, h / 2 - 2, w, 4); });
+  deckTex.wrapT = THREE.RepeatWrapping;
+  const deckM = new THREE.MeshLambertMaterial({ map: deckTex }), railM = HAZ, legM = M(0x6E737C);
+  RL.path.seg.forEach((g, i) => {
+    const mz = (g.z0 + g.z1) / 2, my = (g.y0 + g.y1) / 2, nY = Math.cos(g.ang), nZ = -Math.sin(g.ang);
+    const d = mesh(box(10, .6, g.l + .05), deckM, 0, my - nY * .3, mz - nZ * .3, S); d.rotation.x = -g.ang;
+    [-1, 1].forEach(sd => { const r = mesh(box(.4, .9, g.l + .05), railM, sd * 5.2, my + nY * .45, mz + nZ * .45, S); r.rotation.x = -g.ang; });
+    if (i % 6 === 3 && my > 2.5) [-1, 1].forEach(sd => mesh(box(.7, my, .7), legM, sd * 4, my / 2, mz, S));
+  });
+  // start gate
+  [-1, 1].forEach(sd => mesh(box(.8, 8, .8), RED, sd * 6, 46 + 4, -122, S));
+  const gl = label('RAMP LAUNCH', '#FFC41F', '#0E1117'); gl.position.set(0, 46 + 7.6, -122); gl.scale.set(11, 2.75, 1); S.add(gl);
+  // boost pads on the slope
+  const padTex = canvasTex(64, 128, (x, w, h) => { x.fillStyle = '#38D46A'; x.fillRect(0, 0, w, h); x.fillStyle = '#FFFFFF'; for (let k = 0; k < 3; k++) { const y = 20 + k * 36; x.beginPath(); x.moveTo(w / 2, y); x.lineTo(w - 8, y + 24); x.lineTo(w / 2, y + 14); x.lineTo(8, y + 24); x.closePath(); x.fill(); } });
+  const padM = new THREE.MeshBasicMaterial({ map: padTex });
+  RL.pads = [{ s: 40, x: 2.4 }, { s: 66, x: -2.4 }, { s: 92, x: 2.4 }];
+  RL.pads.forEach(p => { const q = pathAt(p.s + 2.5); const m = mesh(box(3, .08, 5), padM, p.x, q.y + .06, q.z, S); m.rotation.x = -q.ang; m.rotation.y = Math.PI; m.receiveShadow = false; m.castShadow = false; p.m = m; });
+  // distance markers
+  for (let z = 20; z <= 140; z += 20) {
+    mesh(box(40, .05, .5), MB(0xFFFFFF), 0, .06, z, S);
+    const l = label(z + ' m', '#FFFFFF', '#0E1117'); l.scale.set(6, 1.5, 1); l.position.set(-22, 1.6, z); S.add(l);
+  }
+  // decor: flags, trees, crowd stands
+  const r = seeded(31), fc = [0xE8302A, 0xFFC41F, 0x2E9BFF, 0x38D46A];
+  for (let i = 0; i < 14; i++) { const z = -100 + i * 18, sd = i % 2 ? 1 : -1; mesh(cyl(.15, 7), M(0xDDDDDD), sd * 24, 3.5, z, S); const f = mesh(box(.1, 1.6, 2.4), M(fc[i % 4]), sd * 24, 6.2, z + 1.2, S); f.castShadow = false; }
+  for (let n = 0, t = 0; n < 60 && t < 400; t++) {
+    const x = (r() - .5) * 360, z = -150 + r() * 330; if (Math.abs(x) < 34) continue; n++;
+    mesh(cyl(.4, 2.4), M(0x7A5230), x, 1.2, z, S); const c = mesh(cone(2.4, 5.5), M(0x3D8C40), x, 4.8, z, S); c.scale.setScalar(.8 + r() * .6);
+  }
+  [-1, 1].forEach(sd => {
+    for (let k = 0; k < 4; k++) mesh(box(4, 1 + k * 1.2, 60), M(k % 2 ? 0x59606E : 0x6E737C), sd * (30 + k * 3), (1 + k * 1.2) / 2, 60, S);
+    for (let i = 0; i < 70; i++) { const k = (r() * 4) | 0, m = mesh(box(.9, 1.3, .9), M(fc[(r() * 4) | 0]), sd * (30 + k * 3) + (r() - .5) * 2, 1 + k * 1.2 + .65, 32 + r() * 56, S); m.castShadow = false; }
+  });
+  RL.tg = new THREE.Group(); S.add(RL.tg);
+  RL.built = true;
+}
+
+/* ---- target objects ---- */
+const crateTex = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#C98A4B'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7A4E22'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6); x.lineWidth = 5; x.beginPath(); x.moveTo(4, 4); x.lineTo(w - 4, h - 4); x.moveTo(w - 4, 4); x.lineTo(4, h - 4); x.stroke(); });
+const CRATE = new THREE.MeshLambertMaterial({ map: crateTex });
+const ballTex = canvasTex(128, 64, (x, w, h) => { ['#FF4B4B', '#FFFFFF', '#2E9BFF', '#FFFFFF', '#FFC41F', '#FFFFFF'].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * w / 6, 0, w / 6 + 1, h); }); });
+const BALL = new THREE.MeshLambertMaterial({ map: ballTex });
+function rObj(m, kind, pts, hh, rr, opts) {
+  const o = Object.assign({ m, kind, pts, hh, r: rr, v: new THREE.Vector3(), av: new THREE.Vector3(), moving: false, hit: false, stack: null, lvl: 0, floor: hh }, opts || {});
+  RL.tg.add(m); RL.objs.push(o); return o;
+}
+function toyCarBlock(col, x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  mesh(box(2.2, .9, 4.2), M(col), 0, -.05, 0, g); mesh(box(1.9, .7, 2), M(col), 0, .7, -.2, g);
+  const gl = mesh(box(1.95, .5, 1.6), GLASS, 0, .72, -.2, g); gl.castShadow = false;
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => mesh(wheelGeo(.45, .4), M(0x1A1A1E), sx * 1.1, -.5, sz * 1.35, g));
+  return g;
+}
+function setTarget(id) {
+  if (!RL.built) buildRamp();
+  if (!RAMP_TARGETS[id]) id = 'boxes';
+  RL.target = id;
+  while (RL.tg.children.length) RL.tg.remove(RL.tg.children[0]);
+  RL.objs = []; RL.pool = null; RL.eye = null;
+  const cols = [0xE8302A, 0x1F6FEB, 0x7BD23B, 0xFFC41F, 0x9C6ADE, 0xEE8833, 0x26C6DA, 0xFF77C8];
+  if (id === 'boxes') {
+    [[-3, 44], [4, 56], [-2, 68], [3, 82]].forEach(([tx, tz], t) => {
+      for (let lv = 0; lv < 6; lv++) for (let c = 0; c < 2; c++) {
+        const m = mesh(box(2, 2, 2), CRATE, tx + (c - .5) * 2.05, 1 + lv * 2.02, tz); m.rotation.y = (Math.random() - .5) * .1;
+        rObj(m, 'crate', 10, 1, 1.15, { stack: t, lvl: lv });
+      }
+    });
+  } else if (id === 'pins') {
+    const pinBody = new THREE.LatheGeometry([[0, 0], [.55, 0], [.75, .7], [.78, 1.3], [.5, 2.2], [.38, 2.7], [.5, 3.2], [.46, 3.6], [.2, 3.85], [0, 3.9]].map(p => new THREE.Vector2(p[0] * 1.3, p[1] * 1.3)), 16);
+    pinBody.translate(0, -2.5, 0);
+    const pinM = M(0xFAFAF5), band = M(0xE8302A);
+    let k = 0;
+    for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) {
+      const g = new THREE.Group(); g.position.set((i - row / 2) * 3.4, 2.5, 54 + row * 3.6);
+      mesh(pinBody, pinM, 0, 0, 0, g); mesh(cyl(.7, .25), band, 0, 1.25, 0, g); mesh(cyl(.66, .25), band, 0, .8, 0, g);
+      rObj(g, 'pin', 30, 2.5, 1.3, { fallFloor: .9 }); k++;
+    }
+    const lane = mesh(box(18, .06, 34), M(0xE6C38F), 0, .04, 58, RL.tg); lane.castShadow = false;
+  } else if (id === 'cars') {
+    let n = 0;
+    for (let lv = 0; lv < 5; lv++) for (let i = 0; i < 5 - lv; i++) {
+      const g = toyCarBlock(cols[n++ % cols.length], (i - (4 - lv) / 2) * 2.6, .95 + lv * 1.75, 56); g.rotation.y = (Math.random() - .5) * .08;
+      rObj(g, 'car', 25, .95, 1.5, { stack: 0, lvl: lv, fallFloor: .95 });
+    }
+  } else if (id === 'tnt') {
+    for (let lv = 0; lv < 3; lv++) for (let i = 0; i < 8; i++) {
+      const g = new THREE.Group(); g.position.set((i - 3.5) * 2.1, .95 + lv * 1.92, 52);
+      mesh(cyl(.95, 1.9), M(0xD8261E), 0, 0, 0, g); mesh(cyl(.98, .28), M(0xFFFFFF), 0, .35, 0, g); mesh(cyl(.98, .28), M(0xFFFFFF), 0, -.35, 0, g);
+      rObj(g, 'tnt', 25, .95, 1.1, { stack: i, lvl: lv, fallFloor: .95 });
+    }
+    const sign = label('DANGER: TNT', '#E8302A', '#FFFFFF'); sign.position.set(0, 9, 56); sign.scale.set(10, 2.5, 1); RL.tg.add(sign);
+  } else if (id === 'bullseye') {
+    const cz = 58; RL.eye = { x: 0, z: cz, rings: [[3, 500], [7, 300], [11, 200], [15, 100]] };
+    [[15, 0xFFFFFF], [11, 0x2E9BFF], [7, 0xFFFFFF], [3, 0xE8302A]].forEach(([rr, c], i) => { const d = mesh(new THREE.CircleGeometry(rr, 48), MB(c), 0, .05 + i * .02, cz, RL.tg); d.rotation.x = -Math.PI / 2; d.castShadow = false; });
+    [[15, 0xE8302A], [11, 0xE8302A], [7, 0x2E9BFF]].forEach(([rr, c], i) => { const ring = mesh(new THREE.RingGeometry(rr - .5, rr, 48), MB(c), 0, .07 + i * .02, cz, RL.tg); ring.rotation.x = -Math.PI / 2; ring.castShadow = false; });
+    for (let i = 0; i < 6; i++) { const m = mesh(box(2, 2, 2), CRATE, (i - 2.5) * 2.1, 1, cz + 20); rObj(m, 'crate', 10, 1, 1.15, { stack: 9 }); }
+  } else if (id === 'pool') {
+    const x0 = -12, x1 = 12, z0 = 36, z1 = 74; RL.pool = { x0, x1, z0, z1 };
+    const w = mesh(box(x1 - x0, .1, z1 - z0), new THREE.MeshLambertMaterial({ color: 0x3EC6F0, transparent: true, opacity: .85 }), 0, .4, (z0 + z1) / 2, RL.tg); w.castShadow = false;
+    mesh(box(x1 - x0 + 2, .2, z1 - z0 + 2), M(0x1F7FB0), 0, .1, (z0 + z1) / 2, RL.tg);
+    [[0, z0 - .5, x1 - x0 + 2, 1], [0, z1 + .5, x1 - x0 + 2, 1], [x0 - .5, (z0 + z1) / 2, 1, z1 - z0], [x1 + .5, (z0 + z1) / 2, 1, z1 - z0]].forEach(([x, z, ww, dd]) => mesh(box(ww, .9, dd), M(0xF4F4F4), x, .45, z, RL.tg));
+    const geo = new THREE.SphereGeometry(1, 16, 12);
+    for (let i = 0; i < 9; i++) { const m = mesh(geo, BALL, -8 + (i % 3) * 8 + rand(-1.5, 1.5), 1.25, 48 + ((i / 3) | 0) * 9 + rand(-1.5, 1.5)); m.rotation.set(rand(0, 3), rand(0, 3), 0); rObj(m, 'ball', 15, 1.25, 1.1, { floatY: 1.25 }); }
+    const sign = label('SPLASH ZONE', '#26C6DA', '#0E1117'); sign.position.set(0, 7, z1 + 3); sign.scale.set(10, 2.5, 1); RL.tg.add(sign);
+  }
+  $$('#rampPick .tpick').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === id));
+  rampBestLbl();
+}
+
+/* ---- run lifecycle ---- */
+function rampResetRun() {
+  if (!RL.built) buildRamp();
+  if (RL.car && RL.car.root.parent) RL.car.root.parent.remove(RL.car.root);
+  for (let i = debris.length - 1; i >= 0; i--) { const o = debris[i].o; let p = o; while (p.parent) p = p.parent; if (p === RL.S) { if (o.parent) o.parent.remove(o); debris.splice(i, 1); } }
+  const car = buildCar(carById(save.car), CHARS[save.char] || CHARS[0]); RL.car = car;
+  const bf = mesh(cone(.45, 1.8), FLAME, 0, car.def.clear + car.def.h * .5, -car.def.len / 2 - .9, car.root); bf.rotation.x = -Math.PI / 2; bf.castShadow = false; bf.visible = false; RL.flame = bf;
+  RL.S.add(car.root);
+  Object.assign(RL, { state: 'ready', s: 6, sp: 0, x: 0, vx: 0, y: 0, z: 0, vy: 0, vz: 0, fuel: 1, air: 0, landed: false, alive: true, tOver: 0, tEnd: 0, tFly: 0, tntT: 0, tntCar: false, strike: false, orb: 0, score: 0, landZ: 0, hits: 0, bonus: 0, smash: 0, bonusTxt: [], padsHit: {}, spin: 0, look: new THREE.Vector3(0, 30, -60) });
+  setTarget(RL.target);
+  rampPlace();
+  rampCam.position.set(0, 53.5, -148); RL.look.set(0, 30, -96); rampCam.lookAt(RL.look);
+  rampUi();
+}
+function startRamp() {
+  if (!RL.built) buildRamp();
+  mode = 'ramp'; screen('ramp'); $('#hud').hidden = true; $('#touch').hidden = true;
+  rampResetRun(); refreshCoins(); rampTouchReset();
+}
+function rampLaunch() {
+  if (RL.state !== 'ready') return;
+  RL.state = 'roll'; RL.sp = 8; engineStart(); sfx.buy(); rampUi();
+}
+function rampPlace() {
+  const c = RL.car.root;
+  if (RL.state === 'ready' || RL.state === 'roll') { const q = pathAt(RL.s); RL.y = q.y; RL.z = q.z; c.position.set(RL.x, q.y, q.z); c.rotation.set(-q.ang, 0, 0); }
+  else c.position.set(RL.x, RL.y, RL.z);
+}
+function rampAddPts(n, why, big) { RL.score += n; if (why) { RL.bonusTxt.push(why + ' +' + n); toast(why + '! +' + n); } if (big) shake = Math.max(shake, .8); rampScoreHud(true); }
+
+function wakeObj(o, v) {
+  if (!o.moving) { o.moving = true; o.rest = 0; }
+  if (v) o.v.copy(v);
+  o.av.set(rand(-6, 6), rand(-4, 4), rand(-6, 6));
+  if (o.stack != null) for (const q of RL.objs) if (q !== o && !q.moving && q.stack === o.stack && q.lvl > o.lvl && q.kind === o.kind) { q.moving = true; q.rest = 0; q.v.set(rand(-1.5, 1.5), 0, rand(-.5, 1.5)); q.av.set(rand(-2, 2), 0, rand(-2, 2)); }
+}
+function hitObj(o, v, byCar) {
+  const first = !o.hit; o.hit = true; wakeObj(o, v);
+  if (first) {
+    RL.hits++; RL.smash += o.pts; rampAddPts(o.pts);
+    if (o.kind === 'tnt') o.fuse = byCar ? .05 : rand(.12, .3);
+    if (o.kind === 'crate') chunks(RL.S, o.m.position, new THREE.Vector3(v.x * .2, 3, v.z * .2), [0xC98A4B, 0x7A4E22], 3, 3);
+    if (o.kind === 'pin') { tone('triangle', 700 + Math.random() * 300, 400, .25, .25); if (RL.objs.filter(q => q.kind === 'pin').every(q => q.hit) && !RL.strike) { RL.strike = true; rampAddPts(250, 'STRIKE', true); fireworks(RL.S, new THREE.Vector3(0, 8, 60), 40); } }
+    else if (o.kind === 'ball') tone('sine', 300, 600, .3, .2);
+    else sfx.thud();
+  }
+}
+function tntBoom(o) {
+  o.fuse = null; o.dead = true; o.m.visible = false; o.moving = false;
+  const p = o.m.position.clone(); fireworks(RL.S, p, 16); sparks(RL.S, p, 14); puff(RL.S, p); puff(RL.S, p.clone().add(new THREE.Vector3(rand(-1, 1), 1, rand(-1, 1))));
+  sfx.crunch(1.1); tone('sine', 60, 30, .8, .6); shake = Math.max(shake, 1.1);
+  for (const q of RL.objs) {
+    if (q === o || q.dead) continue; const d = q.m.position.distanceTo(p); if (d > 8) continue;
+    const dir = q.m.position.clone().sub(p).normalize(), k = (8 - d) * 3;
+    hitObj(q, new THREE.Vector3(dir.x * k, 6 + k * .8, dir.z * k), false);
+  }
+  if (RL.alive && RL.state !== 'ready') {
+    const d = Math.hypot(RL.x - p.x, RL.y + 1 - p.y, RL.z - p.z);
+    if (d < 9 && performance.now() - RL.tntT > 700) { RL.tntT = performance.now(); RL.vy = Math.max(RL.vy, 0) + 16; RL.vx += (RL.x - p.x) * 1.5; RL.state = 'fly'; RL.spin += rand(-6, 6); if (!RL.tntCar) { RL.tntCar = true; rampAddPts(100, 'KABOOM', true); } }
+  }
+}
+function rampCrash(power, why) {
+  if (!RL.alive) return;
+  RL.alive = false; RL.flame.visible = false;
+  RL.car.root.position.set(RL.x, RL.y, RL.z);
+  ejectDriver(RL.car, RL.S);
+  explodeCar(RL.car, RL.S, power, { x: RL.vx, z: RL.vz });
+  fireworks(RL.S, new THREE.Vector3(RL.x, RL.y + 1.5, RL.z), 26);
+  sfx.crunch(1.4); shake = 1.4; engineStop();
+  rampAddPts(150, why || 'MEGA CRASH', true);
+}
+
+function rampUpdate(dt) {
+  const st = RL.state, car = RL.car;
+  const steer = (RLin.left || keys.ArrowLeft || keys.KeyA ? 1 : 0) - (RLin.right || keys.ArrowRight || keys.KeyD ? 1 : 0);
+  const boosting = !!(RLin.boost || keys.ArrowUp || keys.KeyW || keys.Space) && RL.fuel > 0 && (st === 'roll');
+  if (st === 'roll') {
+    const q = pathAt(RL.s);
+    RL.sp += (-RG * Math.sin(q.ang) - .0035 * RL.sp * RL.sp - 1) * dt;
+    if (boosting) { RL.sp += (8 + RL.car.def.accel * .1) * dt; RL.fuel = Math.max(0, RL.fuel - .5 * dt); }
+    RL.sp = Math.max(RL.sp, 4);
+    RL.s += RL.sp * dt; RL.x = clamp(RL.x + steer * 5 * dt, -3.8, 3.8);
+    for (const p of RL.pads) if (!RL.padsHit[p.s] && RL.s > p.s && RL.s < p.s + 6 && Math.abs(RL.x - p.x) < 1.9) { RL.padsHit[p.s] = 1; RL.sp += 5; toast('BOOST!'); tone('square', 400, 1200, .15, .3); }
+    if (RL.s >= RL.path.len - .01) {
+      const a = pathAt(RL.path.len - .01).ang; RL.state = 'fly'; RL.vz = RL.sp * Math.cos(a); RL.vy = RL.sp * Math.sin(a); RL.vx = steer * 2; RL.y = 8.6; RL.z = 0; RL.air = 0;
+      sfx.clang(); RL.launchSp = RL.sp; rampUi();
+    }
+    rampPlace();
+    engineSet(clamp(RL.sp / 50, 0, 1), boosting ? 1 : .3);
+  } else if (st === 'fly' || st === 'slide') {
+    if (st === 'fly') {
+      if (!RL.landed) RL.air += dt; RL.vy -= RG * dt; RL.vx = lerp(RL.vx, steer * 7, 1 - Math.exp(-dt * 1.5));
+      if (RL.alive) { const pitch = Math.atan2(RL.vy, Math.max(RL.vz, 1)); car.root.rotation.x = lerp(car.root.rotation.x, -pitch * .8, 1 - Math.exp(-dt * 3)); car.root.rotation.z += RL.spin * dt; car.root.rotation.y = lerp(car.root.rotation.y, -RL.vx * .03, .1); }
+    } else {
+      const sp = Math.hypot(RL.vx, RL.vz), f = Math.max(0, sp - 14 * dt) / (sp || 1); RL.vx *= f; RL.vz *= f; RL.vy -= RG * dt;
+      if (RL.alive) { car.root.rotation.x = lerp(car.root.rotation.x, 0, .15); car.root.rotation.z = lerp(car.root.rotation.z, Math.round(car.root.rotation.z / Math.PI) * Math.PI, .1); }
+    }
+    RL.x += RL.vx * dt; RL.y += RL.vy * dt; RL.z += RL.vz * dt;
+    const floor = RL.pool && RL.x > RL.pool.x0 && RL.x < RL.pool.x1 && RL.z > RL.pool.z0 && RL.z < RL.pool.z1 ? -1.4 : 0;
+    if (RL.y <= floor + (floor < 0 ? 1.8 : 0) && RL.vy < 0) {
+      const imp = -RL.vy;
+      if (!RL.landed) {
+        RL.landed = true; RL.landZ = Math.max(0, RL.z);
+        const dist = Math.round(RL.landZ), airPts = Math.round(RL.air * 60);
+        rampAddPts(dist * 3 + airPts);
+        if (RL.eye) { const d = Math.hypot(RL.x - RL.eye.x, RL.z - RL.eye.z), ring = RL.eye.rings.find(rg => d <= rg[0]); if (ring) { rampAddPts(ring[1], ring[1] === 500 ? 'BULLSEYE' : 'TARGET HIT', true); fireworks(RL.S, new THREE.Vector3(RL.x, 2, RL.z), 30); } }
+        if (floor < 0) { rampAddPts(400, 'SPLASH', true); rampSplash(); RL.state = 'sink'; RL.tEnd = 0; return rampCamUpdate(dt); }
+      }
+      if (floor < 0 && RL.state !== 'sink') { rampSplash(); RL.state = 'sink'; RL.tEnd = 0; return rampCamUpdate(dt); }
+      if (RL.alive && imp > 28.8) rampCrash(1.2);
+      else if (RL.alive && imp > 6) { detachParts(RL.car, RL.S, Math.min(3, (imp / 8) | 0), { x: RL.vx, z: RL.vz }); sfx.thud(); shake = Math.max(shake, .5); }
+      RL.y = floor; RL.state = 'slide';
+      if (imp > 4) { RL.vy = imp * .25; RL.vx *= .8; RL.vz *= .78; RL.spin *= .4; puff(RL.S, new THREE.Vector3(RL.x, .5, RL.z)); } else RL.vy = 0;
+    }
+    if (st === 'slide' && RL.y > floor + .05) RL.state = 'fly';
+    if (RL.alive) {
+      car.root.position.set(RL.x, Math.max(RL.y, floor), RL.z);
+      // smash targets
+      const cx = RL.x, cy = RL.y + 1.1, cz = RL.z, sp = Math.hypot(RL.vx, RL.vy, RL.vz);
+      for (const o of RL.objs) {
+        if (o.dead) continue; const p = o.m.position, dx = p.x - cx, dy = p.y - cy, dz = p.z - cz, rr = o.r + 1.9;
+        if (dx * dx + dy * dy + dz * dz > rr * rr) continue;
+        if (o.moving && o.v.lengthSq() > (RL.vx * RL.vx + RL.vz * RL.vz) * .8) continue;
+        const l = Math.hypot(dx, dy, dz) || 1, k = .75 + Math.random() * .35;
+        hitObj(o, new THREE.Vector3(RL.vx * k + dx / l * 4, Math.max(RL.vy, 0) * .5 + 4 + Math.random() * 5 + dy / l * 2, RL.vz * k + dz / l * 4), true);
+        RL.vz *= .9; RL.vx *= .9;
+        if (sp > 24 && Math.random() < .35) detachParts(RL.car, RL.S, 1, { x: RL.vx, z: RL.vz });
+        if (o.kind === 'tnt' && RL.alive) { o.fuse = .01; }
+      }
+    }
+    if (st === 'slide' && Math.hypot(RL.vx, RL.vz) < .8) { RL.tEnd += dt; if (RL.tEnd > 1.4) rampOver(); }
+    if (!RL.alive) { RL.tEnd += dt; if (RL.tEnd > 2.4) rampOver(); }
+    if ((RL.tFly = (RL.tFly || 0) + dt) > 12) rampOver();
+    engineSet(clamp(Math.hypot(RL.vx, RL.vz) / 50, 0, 1), .2);
+  } else if (st === 'sink') {
+    RL.tEnd += dt; RL.y = lerp(RL.y, -2.2, 1 - Math.exp(-dt * 1.2)); RL.vx *= .95; RL.vz *= .95; RL.x += RL.vx * dt; RL.z += RL.vz * dt * .6;
+    if (RL.alive) { car.root.position.set(RL.x, RL.y, RL.z); car.root.rotation.x = lerp(car.root.rotation.x, .25, .05); }
+    if (RL.tEnd > 2.2) rampOver();
+  }
+  // flame
+  RL.flame.visible = boosting && !!RL.alive; if (boosting) RL.flame.scale.set(1, .8 + Math.random() * .8, 1);
+  // objects
+  for (const o of RL.objs) {
+    if (o.fuse != null && !o.dead) { o.fuse -= dt; if (o.fuse <= 0) tntBoom(o); }
+    if (!o.moving || o.dead) continue;
+    const p = o.m.position; o.v.y -= RG * dt; p.addScaledVector(o.v, dt);
+    o.m.rotation.x += o.av.x * dt; o.m.rotation.y += o.av.y * dt; o.m.rotation.z += o.av.z * dt;
+    const inPool = RL.pool && p.x > RL.pool.x0 && p.x < RL.pool.x1 && p.z > RL.pool.z0 && p.z < RL.pool.z1;
+    const fl = o.floatY && inPool ? o.floatY : (o.hit && o.fallFloor ? o.fallFloor : o.hh);
+    if (p.y < fl) { p.y = fl; if (o.v.y < 0) o.v.y *= o.kind === 'ball' ? -.6 : -.3; o.v.x *= .8; o.v.z *= .8; o.av.multiplyScalar(.75); }
+    for (const q of RL.objs) {
+      if (q === o || q.dead) continue; const qp = q.m.position, dx = qp.x - p.x, dy = qp.y - p.y, dz = qp.z - p.z, rr = o.r + q.r;
+      const d2 = dx * dx + dy * dy + dz * dz; if (d2 > rr * rr || d2 < 1e-6) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, rel = (o.v.x - q.v.x) * nx + (o.v.y - q.v.y) * ny + (o.v.z - q.v.z) * nz;
+      if (rel > 3 && (!q.moving || q.v.lengthSq() < o.v.lengthSq())) {
+        hitObj(q, new THREE.Vector3(q.v.x + nx * rel * .7 + o.v.x * .2, q.v.y + Math.max(1, ny * rel * .5) + 1.5, q.v.z + nz * rel * .7 + o.v.z * .2), false);
+        o.v.multiplyScalar(.7);
+      } else if (q.moving) { const push = (rr - d) * .5; qp.x += nx * push; qp.z += nz * push; p.x -= nx * push; p.z -= nz * push; }
+    }
+    if (o.v.lengthSq() < .3 && p.y <= fl + .05) { o.rest = (o.rest || 0) + dt; if (o.rest > .4) { o.moving = false; o.v.set(0, 0, 0); } } else o.rest = 0;
+  }
+  updDebris(dt);
+  rampCamUpdate(dt);
+  rampHud();
+}
+function rampSplash() {
+  const p = new THREE.Vector3(RL.x, .6, RL.z);
+  chunks(RL.S, p, new THREE.Vector3(0, 8, 0), [0x3EC6F0, 0xBDEFFF, 0xFFFFFF], 30, 6);
+  for (const o of RL.objs) if (o.kind === 'ball' && o.m.position.distanceTo(p) < 12) { const dir = o.m.position.clone().sub(p).normalize(); hitObj(o, new THREE.Vector3(dir.x * 9, 12, dir.z * 9), false); }
+  hiss(700, .6, .8, .9); tone('sine', 200, 60, .5, .5); shake = 1; RL.flame.visible = false; engineStop();
+}
+const rampTmp = new THREE.Vector3();
+function rampCamUpdate(dt) {
+  const st = RL.state, cam = rampCam, narrow = innerWidth / innerHeight < 1 ? 1.45 : 1;
+  let pos, look, k = 3;
+  if (st === 'ready') { pos = rampTmp.set(0, 51.5 + 2 * narrow, -144 - 4 * narrow); look = new THREE.Vector3(0, 30, -96); k = 2; }
+  else if (st === 'roll') { const q = pathAt(RL.s); pos = rampTmp.set(RL.x * .6, q.y + 5.5 * narrow, q.z - 12 * narrow); look = new THREE.Vector3(RL.x * .5, q.y + 1, q.z + 14); k = 5; }
+  else if (st === 'fly' || (st === 'slide' && RL.alive)) { pos = rampTmp.set(RL.x + 5 * narrow, Math.max(RL.y + 5, 4.5), RL.z - 15 * narrow); look = new THREE.Vector3(RL.x * .3, RL.y * .55 + 1, RL.z + 14); k = 3.5; }
+  else { RL.orb = (RL.orb || 0) + dt * .35; const R = 22 * narrow; pos = rampTmp.set(RL.x + Math.sin(RL.orb + .8) * R, 10, RL.z + Math.cos(RL.orb + .8) * R - 6); look = new THREE.Vector3(RL.x, 1.5, RL.z + 4); k = 2; }
+  cam.position.lerp(pos, 1 - Math.exp(-dt * k)); RL.look.lerp(look, 1 - Math.exp(-dt * k * 1.4)); cam.lookAt(RL.look);
+  if (shake > 0) { cam.position.x += rand(-1, 1) * shake * .5; cam.position.y += rand(-1, 1) * shake * .4; shake = Math.max(0, shake - dt * 2.5); }
+}
+function rampOver() {
+  if (RL.state === 'over') return;
+  RL.state = 'over'; engineStop(); RL.flame.visible = false;
+  const def = carById(save.car), coins = Math.max(1, Math.round(RL.score / 20 * def.mult));
+  const prev = save.rampBest[RL.target] || 0, best = RL.score > prev; if (best) save.rampBest[RL.target] = RL.score;
+  award(coins, null);
+  const rows = [['Distance', Math.round(RL.landZ) + ' m'], ['Air time', RL.air.toFixed(1) + ' s'], ['Things smashed', RL.hits]];
+  $('#rrRows').innerHTML = rows.map(r => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') + (RL.bonusTxt.length ? '<p class="rr-bonus">' + RL.bonusTxt.join(' · ') + '</p>' : '');
+  $('#rrScore').textContent = RL.score; $('#rrCoins').textContent = '+' + coins;
+  $('#rrBest').textContent = best ? 'New best!' : 'Best: ' + prev;
+  $('#rrBest').classList.toggle('new', best);
+  setTimeout(() => { if (mode === 'ramp' && RL.state === 'over') { rampUi(); if (best) fireworks(RL.S, new THREE.Vector3(RL.x, 6, RL.z), 30); } }, 600);
+  rampUi(true);
+}
+
+/* ---- ramp UI ---- */
+function rampBestLbl() { $$('#rampPick .tpick').forEach(b => { const v = save.rampBest[b.dataset.t]; b.querySelector('small').textContent = v ? 'Best ' + v : 'New!'; }); }
+function rampScoreHud(bump) { const e = $('#rampScore'); e.textContent = RL.score; if (bump) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
+function rampHud() {
+  $('#rampFuel').style.width = Math.round(RL.fuel * 100) + '%';
+  const d = RL.state === 'ready' || RL.state === 'roll' ? 0 : Math.max(0, Math.round(RL.landed ? RL.landZ : RL.z));
+  $('#rampDist').textContent = d + ' m';
+  $('#rampSpeed').textContent = Math.round((RL.state === 'roll' ? RL.sp : Math.hypot(RL.vx, RL.vz)) * 2.2);
+}
+function rampUi(hideRes) {
+  const st = RL.state;
+  $('#rampPanel').hidden = st !== 'ready';
+  $('#rampCtl').hidden = !(st === 'roll' || st === 'fly');
+  $('#rampRes').hidden = st !== 'over' || !!hideRes;
+  $('#rampBoostRow').hidden = st !== 'roll';
+  $('#rampCarName').textContent = carById(save.car).name;
+  rampScoreHud(false); rampHud();
+}
+function rampTouchReset() { RLin.boost = RLin.left = RLin.right = false; $$('#rampCtl [data-r]').forEach(b => b.classList.remove('on')); }
+(function rampUiInit() {
+  const pick = $('#rampPick');
+  Object.keys(RAMP_TARGETS).forEach(id => {
+    const t = RAMP_TARGETS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'tpick'; b.dataset.t = id;
+    b.innerHTML = '<i style="background:' + t.color + '"></i><b>' + t.name + '</b><small></small>';
+    b.onclick = () => { if (RL.state === 'ready') setTarget(id); }; pick.appendChild(b);
+  });
+  $('#rampLaunch').onclick = rampLaunch;
+  $('#rampAgain').onclick = () => { rampResetRun(); };
+  $('#rampCar').onclick = () => goCar('ramp');
+  $('#rampResCar').onclick = () => goCar('ramp');
+  $('#rampMenu').onclick = goMenu; $('#rampResMenu').onclick = goMenu;
+  $$('#rampCtl [data-r]').forEach(b => {
+    const k = b.dataset.r;
+    const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} RLin[k] = true; b.classList.add('on'); };
+    const off = () => { RLin[k] = false; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+})();
+
 /* ================= SHOWROOM ================= */
 const SH = { obj: null, kind: '', ang: 0 };
 (function buildShow() {
@@ -981,18 +1509,29 @@ function layoutShow() {
 /* ================= UI ================= */
 const UI = { preview: null, carMode: 'drive' };
 let mode = 'menu';
-const screens = { menu: $('#scrMenu'), char: $('#scrChar'), car: $('#scrCar'), yard: $('#scrYard') };
+const screens = { menu: $('#scrMenu'), char: $('#scrChar'), car: $('#scrCar'), yard: $('#scrYard'), map: $('#scrMap'), ramp: $('#scrRamp') };
 function screen(n) { for (const k in screens) screens[k].hidden = k !== n; }
 function goMenu() { mode = 'menu'; screen('menu'); $('#hud').hidden = true; $('#touch').hidden = true; engineStop(); showSet('menu'); refreshCoins(); resetTouch(); }
 function goChar() { mode = 'menu'; screen('char'); renderChars(); showSet('char'); }
-function goCar(m) { UI.carMode = m; UI.preview = save.car; mode = 'menu'; screen('car'); $('#carTitle').textContent = m === 'drive' ? 'Pick your car' : 'Garage'; renderCars(); showSet('car'); }
+function goCar(m) { UI.carMode = m; UI.preview = save.car; mode = 'menu'; screen('car'); $('#carTitle').textContent = m === 'garage' ? 'Garage' : 'Pick your car'; renderCars(); showSet('car'); }
+function goMap() { mode = 'menu'; screen('map'); renderMaps(); showSet('car'); }
+function renderMaps() {
+  const g = $('#mapGrid'); g.innerHTML = '';
+  Object.keys(MAP_DEFS).forEach(id => {
+    const M_ = MAP_DEFS[id]; const b = document.createElement('button'); b.type = 'button'; b.className = 'mapcard'; b.setAttribute('aria-pressed', id === save.map);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 240; drawMap(cv, M_, mapTracks[id] || (mapTracks[id] = trackSamples(M_.ctrl)), true);
+    b.appendChild(cv); b.insertAdjacentHTML('beforeend', '<b>' + M_.name + '</b><span>' + M_.blurb + '</span>');
+    b.onclick = () => { save.map = id; persist(); renderMaps(); }; g.appendChild(b);
+  });
+}
 function startDrive() {
-  if (!D.built) buildDrive();
+  D = MAPS[save.map] || buildDrive(save.map);
   mode = 'drive'; screen(null); const hud = $('#hud'); hud.hidden = false; hud.dataset.mode = 'drive'; $('#touch').hidden = !isTouch;
   if (P.obj && P.obj.root.parent) P.obj.root.parent.remove(P.obj.root);
-  [D.crusher, D.shredder].forEach(m => { if (m.car && m.car.root.parent) m.car.root.parent.remove(m.car.root); m.car = null; m.state = 'idle'; if (m.setHead) m.setHead(8.6); });
+  D.machines.forEach(m => { if (m.car && m.car.root.parent) m.car.root.parent.remove(m.car.root); m.car = null; m.state = 'idle'; if (m.setHead) m.setHead(8.6); });
   spawnCar(4); P.respawnT = 0;
   driveCam.position.set(P.x - Math.sin(P.h) * 11, 6, P.z - Math.cos(P.h) * 11);
+  D.mmCtx = $('#minimap').getContext('2d');
   const hint = $('#hint'); hint.style.opacity = 1; hint.hidden = isTouch; setTimeout(() => hint.style.opacity = 0, 6000);
   engineStart(); refreshCoins();
 }
@@ -1004,7 +1543,7 @@ function goYard() {
 function swatches(c) { return '<span class="sw"><i style="background:' + hex(c.skin) + '"></i><i style="background:' + hex(c.shirt) + '"></i><i style="background:' + hex(c.pants) + '"></i></span>'; }
 function renderChars() {
   const g = $('#charGrid'); g.innerHTML = '';
-  CHARS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.setAttribute('aria-pressed', i === save.char); b.innerHTML = '<b>' + c.name + '</b>' + swatches(c); b.onclick = () => { save.char = i; persist(); renderChars(); showSet('char'); }; g.appendChild(b); });
+  CHARS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.setAttribute('aria-pressed', i === save.char); b.innerHTML = '<img class="thumb face" alt="" src="' + (thumbs['char' + i] || '') + '"><b>' + c.name + '</b>'; b.onclick = () => { save.char = i; persist(); renderChars(); showSet('char'); }; g.appendChild(b); });
 }
 const thumbs = {};
 function makeThumbs() {
@@ -1013,7 +1552,15 @@ function makeThumbs() {
   r.setPixelRatio(1); r.setSize(320, 200); r.setClearColor(0x000000, 0);
   const S = new THREE.Scene(); S.add(new THREE.HemisphereLight(0xEAF2FF, 0x4A3E30, .95)); const k = new THREE.DirectionalLight(0xFFF3DD, .75); k.position.set(6, 10, 8); S.add(k);
   const cam = new THREE.PerspectiveCamera(30, 1.6, .1, 100); cam.position.set(5.3, 3.0, 6.8); cam.lookAt(0, 1.2, 0);
-  CARS.forEach(def => { const c = buildCar(def, null); c.root.rotation.y = -.3; S.add(c.root); r.render(S, cam); thumbs[def.id] = r.domElement.toDataURL('image/png'); S.remove(c.root); });
+  CARS.forEach(def => {
+    const c = buildCar(def, null); c.root.rotation.y = -.3; S.add(c.root);
+    const ext = Math.max(1, def.len / 4.8, (c.height + .4) / 3.3);
+    cam.position.set(5.3 * ext, 3.0 * ext, 6.8 * ext); cam.lookAt(0, Math.max(1.2, c.height * .45), 0);
+    r.render(S, cam); thumbs[def.id] = r.domElement.toDataURL('image/png'); S.remove(c.root);
+  });
+  r.setSize(200, 200); cam.aspect = 1; cam.updateProjectionMatrix();
+  cam.position.set(1.7, 2.75, 4.9); cam.lookAt(0, 2.05, 0);
+  CHARS.forEach((ch, i) => { const g = buildGuy(ch).g; g.rotation.y = .25; S.add(g); r.render(S, cam); thumbs['char' + i] = r.domElement.toDataURL('image/png'); S.remove(g); });
   r.dispose(); try { r.forceContextLoss(); } catch (e) {}
 }
 const LOCK_SVG = '<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M3 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="7" width="12" height="9" rx="2" fill="currentColor"/></svg>';
@@ -1035,7 +1582,7 @@ function renderCars() {
   });
   const p = carById(UI.preview), own = save.owned.includes(p.id), go = $('#carGo');
   $('#saName').textContent = p.name;
-  if (own) { go.disabled = false; go.className = 'btn big'; go.textContent = UI.carMode === 'drive' ? 'Start driving' : 'Done'; $('#saSub').textContent = UI.carMode === 'drive' ? 'Ready to roll' : 'This is your car'; }
+  if (own) { go.disabled = false; go.className = 'btn big'; go.textContent = UI.carMode === 'drive' ? 'Next: pick a map' : UI.carMode === 'ramp' ? 'Go to the ramp' : 'Done'; $('#saSub').textContent = UI.carMode === 'garage' ? 'This is your car' : 'Ready to roll'; }
   else { const af = save.coins >= p.price; go.disabled = !af; go.className = 'btn big alt'; go.textContent = af ? 'Buy for ' + p.price + ' coins' : 'Locked'; $('#saSub').textContent = af ? 'You have enough coins!' : 'Earn ' + (p.price - save.coins) + ' more coins to unlock'; }
 }
 function buyCar(id) {
@@ -1052,10 +1599,13 @@ $('#btnGarage').onclick = () => goCar('garage');
 $('#charBack').onclick = goMenu;
 $('#charNext').onclick = () => goCar('drive');
 $('#carBack').onclick = () => UI.carMode === 'drive' ? goChar() : goMenu();
+$('#btnRamp').onclick = () => goCar('ramp');
+$('#mapBack').onclick = () => goCar('drive');
+$('#mapGo').onclick = startDrive;
 $('#carGo').onclick = () => {
   const p = carById(UI.preview);
   if (!save.owned.includes(p.id)) { buyCar(p.id); return; }
-  save.car = p.id; persist(); UI.carMode === 'drive' ? startDrive() : goMenu();
+  save.car = p.id; persist(); UI.carMode === 'drive' ? goMap() : UI.carMode === 'ramp' ? startRamp() : goMenu();
 };
 $('#btnMenu').onclick = goMenu;
 $$('.machines .btn').forEach(b => b.onclick = () => yardDrop(b.dataset.m));
@@ -1070,6 +1620,7 @@ $('#btnMute').onclick = () => { save.muted = !save.muted; persist(); muteLabel()
 muteLabel();
 
 addEventListener('keydown', e => {
+  if (mode === 'ramp') { keys[e.code] = true; if (['ArrowUp', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if ((e.code === 'Enter' || e.code === 'Space') && RL.state === 'ready' && !e.repeat) rampLaunch(); if (e.code === 'Escape') goMenu(); return; }
   if (mode !== 'drive') return;
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -1100,7 +1651,7 @@ document.addEventListener('dblclick', e => e.preventDefault());
 /* ================= loop ================= */
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h);
-  [driveCam, yardCam, showCam].forEach(c => { c.aspect = w / h; c.updateProjectionMatrix(); });
+  [driveCam, yardCam, showCam, rampCam].forEach(c => { c.aspect = w / h; c.updateProjectionMatrix(); });
   layoutShow(); if (Y.built) layoutYard();
 }
 addEventListener('resize', resize); resize();
@@ -1110,6 +1661,7 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (mode === 'drive') { driveUpdate(dt); renderer.render(D.S, driveCam); }
   else if (mode === 'yard') { yardUpdate(dt); renderer.render(Y.S, yardCam); }
+  else if (mode === 'ramp') { rampUpdate(dt); renderer.render(RL.S, rampCam); }
   else { showUpdate(dt); renderer.render(SH.S, showCam); }
 }
 if (/\/games\/crash-crush\//.test(location.pathname)) $('#denLink').hidden = false;
@@ -1117,5 +1669,5 @@ makeThumbs();
 $('#loading').remove();
 goMenu();
 requestAnimationFrame(frame);
-window.__cc = { P, D, Y, save, keys, touchIn, startDrive, goYard, yardDrop, capture, goMenu };
+window.__cc = { P, get D() { return D; }, RL, Y, save, startRamp, rampLaunch, setTarget, keys, touchIn, startDrive, goYard, yardDrop, capture, goMenu };
 })();
