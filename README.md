@@ -53,6 +53,12 @@ Also on the floor:
 
 Everything is plain HTML, CSS and JavaScript with no build step and no dependencies. Best scores live in the player's browser.
 
+## Visitor stats and privacy
+
+Every page loads Vercel Web Analytics (`<script defer src="/_vercel/insights/script.js">`, marked `Arcade:` in each page's `<head>`). It's cookieless, so the site needs no cookie banner. Turn it on once in the Vercel dashboard (project **arcade** > **Analytics** > **Enable**); after that, the **Pages** list there shows visits to each `/games/<slug>/` page, which is how often each game is opened. **When you add a new game page, copy those two lines into its `<head>`.**
+
+`privacy.html` explains what's collected and is linked from the hub footer. Update it if the site starts collecting anything new (accounts, online leaderboards, ads, another analytics tool).
+
 ## Run it locally
 
 Any static file server works, for example:
