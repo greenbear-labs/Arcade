@@ -54,7 +54,7 @@
   const cheeks = (dx = 36, y = 14) => `<circle cx="${-dx}" cy="${y}" r="9" fill="#ff8fa8" opacity=".55"/><circle cx="${dx}" cy="${y}" r="9" fill="#ff8fa8" opacity=".55"/>`;
   const mouth = (y = 28, w = 12) => `<g class="m-closed"><path d="M${-w} ${y} Q0 ${y + 11} ${w} ${y}" stroke="#2a2230" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
     <g class="m-open"><ellipse cy="${y + 6}" rx="${w}" ry="${w * 0.9}" fill="#7a1d33"/><ellipse cy="${y + 11}" rx="${w * 0.55}" ry="${w * 0.35}" fill="#ff7a96"/></g>`;
-  const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="15" fill="var(--main)" stroke="var(--dark)" stroke-width="4"/>`;
+  const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="15" fill="var(--limb)" stroke="var(--dark)" stroke-width="4"/>`;
   const STICK = 'stroke="#c48a3c" stroke-width="7" stroke-linecap="round"';
   const GOLD = 'fill="#ffd34d" stroke="#c9a000" stroke-width="4" stroke-linejoin="round"';
 
@@ -163,23 +163,78 @@
         <g transform="translate(-72,-150)"><g class="p-l">${hand(0, 0)}</g></g>`,
     },
   };
+  const beak = (y = 14) => `<g class="m-closed"><path d="M-14 ${y - 6} L14 ${y - 6} L0 ${y + 14}Z" fill="#ffb21c" stroke="#d98a00" stroke-width="3" stroke-linejoin="round"/></g>
+    <g class="m-open"><path d="M-14 ${y - 8} L14 ${y - 8} L0 ${y + 2}Z" fill="#ffb21c" stroke="#d98a00" stroke-width="3" stroke-linejoin="round"/><path d="M-12 ${y + 6} L12 ${y + 6} L0 ${y + 20}Z" fill="#ffb21c" stroke="#d98a00" stroke-width="3" stroke-linejoin="round"/></g>`;
+  Object.assign(ANIMALS, {
+    dog: {
+      word: 'Plink plonk!', main: '#e8c28f', dark: '#b68a52', light: '#fff3dd',
+      ears: `<path d="M-40 -48 Q-86 -40 -78 20 Q-60 30 -50 -8Z M40 -48 Q86 -40 78 20 Q60 30 50 -8Z" fill="#8a5a32" stroke="#5e3a1a" stroke-width="4" stroke-linejoin="round"/>`,
+      face: () => `<ellipse cx="22" cy="-12" rx="20" ry="18" fill="#8a5a32" opacity=".55"/>${eyes(22, -10)}${cheeks(38, 14)}<ellipse cy="18" rx="26" ry="20" fill="var(--light)"/><ellipse cy="8" rx="12" ry="9" fill="#2a2230"/>${mouth(28, 11)}`,
+      hands: [[-44, -86], [44, -86]],
+      tail: `<path d="M50 -40 Q100 -60 104 -110" stroke="var(--main)" stroke-width="14" fill="none" stroke-linecap="round" class="bd-wag"/>`,
+      inst: () => `<g transform="translate(0,-40)">
+          <path d="M-80 30 V42 M80 30 V42" stroke="#8f1a2c" stroke-width="10" stroke-linecap="round"/>
+          <rect x="-98" y="-36" width="196" height="70" rx="14" fill="#e63b4b" stroke="#a61f30" stroke-width="5"/>
+          <g class="p-keys"><rect x="-86" y="-30" width="172" height="34" rx="5" fill="#fff" stroke="#a61f30" stroke-width="3"/>
+            <g stroke="#c9c9d6" stroke-width="2">${[-64, -43, -22, -1, 20, 41, 62].map(x => `<path d="M${x} -30 V4"/>`).join('')}</g>
+            <g fill="#2a2230">${[-75, -54, -12, 9, 30, 72].map(x => `<rect x="${x - 5}" y="-30" width="10" height="20" rx="2"/>`).join('')}</g></g>
+          <g fill="#ffd34d">${[-60, 0, 60].map(x => `<circle cx="${x}" cy="20" r="6"/>`).join('')}</g>
+        </g>
+        <g transform="translate(-44,-86)"><g class="p-l">${hand(0, 0)}</g></g><g transform="translate(44,-86)"><g class="p-r">${hand(0, 0)}</g></g>`,
+    },
+    owl: {
+      word: 'Tweedle dee!', main: '#a8835a', dark: '#74552f', light: '#f3e3c4', noEars: true,
+      ears: `<path d="M-46 -38 L-56 -84 L-20 -54Z M46 -38 L56 -84 L20 -54Z" fill="var(--main)" stroke="var(--dark)" stroke-width="4" stroke-linejoin="round"/>`,
+      face: () => `<circle cx="-24" cy="-8" r="24" fill="#fff8e6" stroke="var(--dark)" stroke-width="3"/><circle cx="24" cy="-8" r="24" fill="#fff8e6" stroke="var(--dark)" stroke-width="3"/>
+        ${eyes(24, -8)}${cheeks(44, 22)}${beak(20)}`,
+      hands: [[-58, -136], [60, -100]],
+      inst: () => `<g transform="translate(-30,-138) rotate(50)"><g class="p-vln">
+          <rect x="30" y="-6" width="64" height="12" rx="4" fill="#5e3a1a"/>
+          <path d="M-30 -22 Q-14 -30 0 -18 Q14 -30 30 -22 Q40 0 30 22 Q14 30 0 18 Q-14 30 -30 22 Q-40 0 -30 -22Z" fill="#c4672a" stroke="#7a3d12" stroke-width="4"/>
+          <path d="M-8 -10 Q-4 0 -8 10 M8 -10 Q4 0 8 10" stroke="#3a1d08" stroke-width="3" fill="none"/>
+          <g stroke="#fff6d8" stroke-width="1.5"><path d="M-24 -3 H94 M-24 3 H94"/></g></g></g>
+        ${hand(-58, -136)}
+        <g transform="translate(60,-100)"><g class="p-bow"><path d="M-70 -60 L40 40" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/><path d="M-66 -66 L44 34" stroke="#f3f0e0" stroke-width="2"/>${hand(0, 0)}</g></g>`,
+    },
+    panda: {
+      word: 'Bonga bonga!', main: '#ffffff', dark: '#2a2a35', light: '#ffffff', limb: '#2a2a35',
+      ears: `<circle cx="-44" cy="-46" r="22" fill="#2a2a35"/><circle cx="44" cy="-46" r="22" fill="#2a2a35"/>`,
+      face: () => `<ellipse cx="-24" cy="-8" rx="17" ry="22" fill="#2a2a35" transform="rotate(25 -24 -8)"/><ellipse cx="24" cy="-8" rx="17" ry="22" fill="#2a2a35" transform="rotate(-25 24 -8)"/>
+        ${eyes(22, -8, '#fff')}${cheeks(40, 16)}<ellipse cy="14" rx="9" ry="6" fill="#2a2a35"/>${mouth(26, 10)}`,
+      hands: [[-36, -104], [36, -104]],
+      inst: () => [[-36, '#ff9a2e', 'p-bl', 38], [36, '#5cb3ff', 'p-br', 30]].map(([x, c, cls, r]) => `<g transform="translate(${x},-62)"><g class="${cls}">
+          <path d="M${-r} 0 L${-r + 10} 56 H${r - 10} L${r} 0Z" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M${-r + 4} 22 H${r - 4}" stroke="#fff" stroke-width="5" opacity=".7"/>
+          <ellipse rx="${r}" ry="10" fill="#f3e3c4" stroke="#8a5a32" stroke-width="4"/></g></g>`).join('') +
+        `<g transform="translate(-36,-104)"><g class="p-l">${hand(0, 0)}</g></g><g transform="translate(36,-104)"><g class="p-r">${hand(0, 0)}</g></g>`,
+    },
+    hen: {
+      word: 'Clonk clonk!', main: '#ffffff', dark: '#d2c6b0', light: '#fff7e6', noEars: true,
+      ears: `<path d="M-24 -50 Q-30 -84 -8 -76 Q-2 -100 14 -80 Q34 -88 28 -50Z" fill="#ff4b4b" stroke="#c23131" stroke-width="4" stroke-linejoin="round"/>`,
+      face: () => `${eyes(22, -12)}${cheeks(40, 8)}${beak(12)}<path d="M-6 30 Q0 54 8 30" fill="#ff4b4b" stroke="#c23131" stroke-width="3"/>`,
+      hands: [[-62, -126], [56, -110]],
+      tail: `<path d="M50 -110 Q96 -150 84 -96 Q112 -120 96 -70 Q120 -80 90 -44Z" fill="#fff" stroke="#d2c6b0" stroke-width="4" stroke-linejoin="round"/>`,
+      inst: () => `<g transform="translate(-62,-126)"><g class="p-bell"><path d="M-6 -10 L-22 -56 H22 L6 -10Z" fill="#b9c4d6" stroke="#6b7680" stroke-width="4" stroke-linejoin="round"/><path d="M-12 -46 H12" stroke="#fff" stroke-width="3" opacity=".7"/>${hand(0, 0)}</g></g>
+        <g transform="translate(56,-110)"><g class="p-r"><path d="M0 0 L-60 -40" ${STICK}/>${hand(0, 0)}</g></g>`,
+    },
+  });
   const TYPES = Object.keys(ANIMALS);
 
   function animalArt(type) {
     const A = ANIMALS[type];
     const shoulders = [[-46, -120], [46, -120]];
-    const arms = A.hands.map(([hx, hy], i) => `<path d="M${shoulders[i][0]} ${shoulders[i][1]} L${hx} ${hy}" stroke="var(--dark)" stroke-width="22" stroke-linecap="round"/><path d="M${shoulders[i][0]} ${shoulders[i][1]} L${hx} ${hy}" stroke="var(--main)" stroke-width="15" stroke-linecap="round"/>`).join('');
+    const arms = A.hands.map(([hx, hy], i) => `<path d="M${shoulders[i][0]} ${shoulders[i][1]} L${hx} ${hy}" stroke="var(--dark)" stroke-width="22" stroke-linecap="round"/><path d="M${shoulders[i][0]} ${shoulders[i][1]} L${hx} ${hy}" stroke="var(--limb)" stroke-width="15" stroke-linecap="round"/>`).join('');
     const bodyFill = A.wool ? '#ffffff' : 'var(--main)', bodyStroke = A.wool ? '#dcdce8' : 'var(--dark)';
     const wool = A.wool ? [[-54, -110], [-62, -70], [-50, -30], [54, -110], [62, -70], [50, -30], [0, -146], [-30, -140], [30, -140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="#fff" stroke="#dcdce8" stroke-width="4"/>`).join('') : '';
     return `<ellipse cy="4" rx="80" ry="14" fill="#000" opacity=".14"/>
       ${A.tail || ''}
-      <ellipse cx="-30" cy="-12" rx="26" ry="16" fill="var(--main)" stroke="var(--dark)" stroke-width="4"/>
-      <ellipse cx="30" cy="-12" rx="26" ry="16" fill="var(--main)" stroke="var(--dark)" stroke-width="4"/>
+      <ellipse cx="-30" cy="-12" rx="26" ry="16" fill="var(--limb)" stroke="var(--dark)" stroke-width="4"/>
+      <ellipse cx="30" cy="-12" rx="26" ry="16" fill="var(--limb)" stroke="var(--dark)" stroke-width="4"/>
       ${wool}<ellipse cy="-82" rx="64" ry="72" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="5"/>
       ${A.wool ? '' : '<ellipse cy="-70" rx="40" ry="46" fill="var(--light)" opacity=".8"/>'}
       ${arms}
       <g transform="translate(0,-182)"><g class="bd-head">${A.ears}<circle r="60" fill="var(--main)" stroke="var(--dark)" stroke-width="5"/>${A.face()}</g></g>
-      <g class="bd-inst">${A.inst()}</g>`;
+      <g class="bd-inst">${A.inst()}</g><g class="bd-prop" transform="translate(70,-150)"></g>`;
   }
 
   /* ---------- musicians: each is a draggable animal that sits on a seat or a stage spot ---------- */
@@ -188,11 +243,11 @@
   function makeMusician(type, seat) {
     const A = ANIMALS[type];
     const g = el('g', { class: `bd-mus bd-${type} tap`, 'data-act': 'musician' }, bandG);
-    g.style.setProperty('--main', A.main); g.style.setProperty('--dark', A.dark); g.style.setProperty('--light', A.light);
+    g.style.setProperty('--main', A.main); g.style.setProperty('--dark', A.dark); g.style.setProperty('--light', A.light); g.style.setProperty('--limb', A.limb || A.main);
     const bob = el('g', { class: 'bd-bob' }, g);
     const a = el('g', { class: 'anim' }, bob);
     a.innerHTML = animalArt(type);
-    const m = { type, el: g, bob, anim: a, seat, spot: -1, x: SEATS[seat].x, y: SEATS[seat].y, scale: SEAT_SCALE, held: false, locked: false, flip: 0, taps: 0 };
+    const m = { type, el: g, bob, anim: a, seat, spot: -1, x: SEATS[seat].x, y: SEATS[seat].y, scale: SEAT_SCALE, held: false, locked: false, taps: 0, prop: null };
     m.part = cls => a.querySelector('.' + cls);
     g.__m = m;
     musicians.push(m);
@@ -203,9 +258,9 @@
     [...musicians].sort((a, b) => a.y - b.y).forEach(m => { if (!m.held) bandG.appendChild(m.el); });
     musicians.filter(m => m.held).forEach(m => bandG.appendChild(m.el));
   }
-  function shuffleLineup() {
+  function shuffleLineup(list) {
     musicians.splice(0).forEach(m => m.el.remove());
-    const pool = [...TYPES].sort(() => Math.random() - 0.5).slice(0, SEATS.length);
+    const pool = list || [...TYPES].sort(() => Math.random() - 0.5).slice(0, SEATS.length);
     pool.forEach((t, i) => makeMusician(t, i));
     sortBand();
   }
@@ -328,6 +383,111 @@
     },
   };
 
+  const VIOLIN = { 0: 76, 8: 72, 16: 72, 24: 76, 32: 72, 40: 77, 48: 74, 56: 71 };
+  const BONGO = { 2: 1, 3: 1, 6: 0, 10: 1, 11: 1, 14: 0, 15: 0 };
+  Object.assign(PARTS, {
+    dog(s, t, m) {
+      const p = s % 16, C = CHORDS[s >> 4];
+      if (![0, 3, 6, 10, 12].includes(p)) return;
+      Sound.inst('piano', t, C.tri.map(n => n + 12), p === 10 ? 0.6 : 1);
+      at(t, () => { swing(m.part(p % 2 ? 'p-r' : 'p-l'), p % 2 ? -14 : 14, 140); anim(m.part('p-keys'), [{ transform: 'translateY(0)' }, { transform: 'translateY(3px)' }, { transform: 'translateY(0)' }], 140); if (p === 0) noteFx(m.x, m.y - 140 * m.scale, '#e63b4b'); });
+    },
+    owl(s, t, m) {
+      const n = VIOLIN[s];
+      if (n == null) return;
+      const d = stepDur() * 7;
+      Sound.inst('violin', t, n, d);
+      at(t, () => { anim(m.part('p-bow'), [{ transform: 'translate(0,0)' }, { transform: 'translate(-30px,-26px)' }, { transform: 'translate(10px,8px)' }, { transform: 'translate(0,0)' }], d * 1000, { easing: 'ease-in-out' }); noteFx(m.x - 40, m.y - 230 * m.scale, '#c4672a'); });
+    },
+    panda(s, t, m) {
+      const hi = BONGO[s % 16];
+      if (hi == null) return;
+      Sound.inst('bongo', t, hi);
+      at(t, () => { swing(m.part(hi ? 'p-r' : 'p-l'), hi ? -22 : 22, 120); pulse(m.part(hi ? 'p-br' : 'p-bl'), 1.08, 140); });
+    },
+    hen(s, t, m) {
+      const p = s % 16;
+      if (p % 8 !== 0 && p !== 6 && p !== 14) return;
+      Sound.inst('cowbell', t, p % 8 ? 0.6 : 1);
+      at(t, () => { swing(m.part('p-r'), -24, 140); swing(m.part('p-bell'), 10, 160); if (p === 0) noteFx(m.x - 60, m.y - 220 * m.scale, '#b9c4d6'); });
+    },
+  });
+
+  /* silly instruments from the balloon: whoever holds one plays it for two rounds */
+  const PROPS = {
+    kazoo: { word: 'Bzzzz!', art: `<path d="M-40 -9 L28 -14 L44 -24 L44 24 L28 14 L-40 9Z" fill="#ff5c8a" stroke="#c23160" stroke-width="4" stroke-linejoin="round"/><circle cx="2" cy="-12" r="9" fill="#ffd34d" stroke="#c9a000" stroke-width="3"/>`,
+      play(s, t, m) { const n = XYLO[s]; if (n == null) return; Sound.inst('kazoo', t, n - 12, stepDur() * 1.8); at(t, () => { mouthOpen(m, stepDur() * 1600); propPulse(m); }); } },
+    whistle: { word: 'Wheee!', art: `<rect x="-44" y="-9" width="70" height="18" rx="6" fill="#dfe6ee" stroke="#6b7680" stroke-width="4"/><path d="M26 0 H50" stroke="#6b7680" stroke-width="5"/><circle cx="54" r="10" fill="#ff4b4b" stroke="#c23131" stroke-width="3"/><rect x="-30" y="-9" width="10" height="9" fill="#6b7680"/>`,
+      play(s, t, m) { const p = s % 16; if (p !== 0 && p !== 8) return; Sound.inst('slide', t, p === 0, stepDur() * 6); at(t, () => { mouthOpen(m, stepDur() * 6000); propPulse(m); anim(m.part('bd-head'), [{ transform: 'translateY(0)' }, { transform: `translateY(${p ? 10 : -16}px)` }, { transform: 'translateY(0)' }], stepDur() * 6000); }); } },
+    horn: { word: 'Honk honk!', art: `<path d="M0 -8 L44 -26 L44 26 L0 8Z" fill="#ffd34d" stroke="#c9a000" stroke-width="4" stroke-linejoin="round"/><ellipse cx="-22" rx="26" ry="22" fill="#ff4b4b" stroke="#c23131" stroke-width="4"/><ellipse cx="-30" cy="-8" rx="7" ry="5" fill="#fff" opacity=".6"/>`,
+      play(s, t, m) { const p = s % 16; if (p !== 4 && p !== 12 && p !== 14) return; Sound.inst('horn', t); at(t, () => { const pr = m.part('bd-prop'); anim(pr.firstChild, [{ transform: 'scale(1)' }, { transform: 'scale(.7,1.2)' }, { transform: 'scale(1)' }], 160); }); } },
+    chicken: { word: 'Bwaaak!', art: `<path d="M-46 6 Q-40 -24 0 -16 Q30 -12 36 -30 Q48 -44 56 -30 Q60 -14 44 0 Q20 22 -20 20 Q-44 22 -46 6Z" fill="#ffe14d" stroke="#e0b000" stroke-width="4" stroke-linejoin="round"/><path d="M42 -44 l4 -10 l6 8 l6 -6 l0 10Z" fill="#ff4b4b"/><path d="M58 -30 L72 -26 L58 -22Z" fill="#ff9f1c"/><circle cx="48" cy="-32" r="3" fill="#2a2230"/><path d="M-10 20 L-14 44 M6 20 L10 44" stroke="#ff9f1c" stroke-width="4"/>`,
+      play(s, t, m) { const p = s % 16; if (p !== 0 && p !== 8 && p !== 12) return; Sound.inst('chicken', t); at(t, () => { propPulse(m); mouthOpen(m, 300); }); } },
+  };
+  const PROP_TYPES = Object.keys(PROPS);
+  function propPulse(m) { const pr = m.part('bd-prop'); if (pr && pr.firstChild) anim(pr.firstChild, [{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.25) rotate(-10deg)' }, { transform: 'scale(1) rotate(0)' }], 200); }
+  function giveProp(m, type) {
+    const holder = m.part('bd-prop');
+    holder.innerHTML = '';
+    const g = el('g', {}, holder);
+    g.innerHTML = PROPS[type].art;
+    m.prop = { type, left: 32 };
+    anim(g, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 300);
+  }
+  function dropProp(m) {
+    const holder = m.part('bd-prop');
+    m.prop = null;
+    if (!holder.firstChild) return;
+    const g = holder.firstChild;
+    const a = anim(g, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(60px,-160px) rotate(300deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(80px,-200px) rotate(400deg) scale(0)', opacity: 0 }], 700, { fill: 'forwards' });
+    if (a) a.onfinish = () => g.remove(); else g.remove();
+    Sound.play('toss');
+  }
+
+  /* funny reactions: every animal has its own silly trick */
+  const spinAt = (n, cy, deg, dur, up = 0) => anim(n, [{ transform: `translateY(${cy}px) rotate(0deg) translateY(${-cy}px)` }, { transform: `translateY(${cy - up}px) rotate(${deg / 2}deg) translateY(${-cy}px)` }, { transform: `translateY(${cy}px) rotate(${deg}deg) translateY(${-cy}px)` }], dur, { easing: 'ease-in-out' });
+  const SILLY = {
+    pig(m) { Sound.play('oink'); anim(m.part('bd-head'), [0, 1, 2, 3, 4, 5].map(k => ({ transform: k % 5 ? `scale(${k % 2 ? 1.12 : 0.94},${k % 2 ? 0.9 : 1.06})` : 'scale(1)' })), 700); return 'Oink oink!'; },
+    bear(m) { Sound.play('yawn'); mouthOpen(m, 1200); anim(m.anim, [{ transform: 'scale(1,1)' }, { transform: 'scale(.96,1.12)', offset: 0.5 }, { transform: 'scale(1,1)' }], 1300); return 'Yaaawn!'; },
+    cat(m) { Sound.play('meow'); spinAt(m.anim, -100, 360, 700, 40); return 'Meow!'; },
+    sheep(m) { Sound.play('baa'); mouthOpen(m, 700); pulse(m.anim, 1.2, 600); const h = headPos(m); sparkles(m.x, h.y + 60, { n: 10, colors: ['#fff', '#f0f0f8'], shape: 'dot', spread: 110, size: 14 }); return 'Baaa!'; },
+    duck(m) { Sound.play('quack'); mouthOpen(m, 400); anim(m.anim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-150px) rotate(-10deg)' }, { transform: 'translateY(-150px) rotate(10deg)' }, { transform: 'translateY(0)' }], 900); sparkles(m.x, m.y - 100, { n: 8, colors: ['#ffe14d', '#fff3a6'], shape: 'drop', spread: 90, size: 12 }); return 'Quack quack!'; },
+    monkey(m) { Sound.play('ookaak'); mouthOpen(m, 800); spinAt(m.anim, -100, -360, 800, 130); return 'Ooh ooh aah aah!'; },
+    mouse(m) { Sound.play('squeak', 4); mouthOpen(m, 500); anim(m.anim, [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ({ transform: k % 8 ? `translate(${k % 2 ? 6 : -6}px,${-k * 4}px) scale(.94,1.06)` : 'translate(0,0)' })), 800); return 'Eek!'; },
+    dog(m) { Sound.play('bark'); mouthOpen(m, 500); spinAt(m.anim, -80, 720, 1000); return 'Woof woof!'; },
+    owl(m) { Sound.play('hoot'); anim(m.part('bd-head'), [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], 900, { easing: 'ease-in-out' }); return 'Hoo hoo!'; },
+    panda(m) { Sound.play('boing'); spinAt(m.anim, -60, 360, 900, 20); setTimeout(() => Sound.play('tickle'), 500); return 'Whee!'; },
+    hen(m) { Sound.play('cluck'); mouthOpen(m, 600); anim(m.anim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-40px) scale(1.05,.95)' }, { transform: 'translateY(0)' }], 500); setTimeout(() => layEgg(m), 600); return 'Bawk bawk!'; },
+  };
+  // the hen lays an egg, it wobbles, cracks, and a little chick says hello
+  async function layEgg(m) {
+    const x = m.x + 60 * m.scale, y = m.y - 8;
+    const g = el('g', { transform: `translate(${x},${y}) scale(${m.scale})` }, layer.fx);
+    const egg = el('g', {}, g);
+    egg.innerHTML = '<ellipse cy="-28" rx="22" ry="28" fill="#fff8ea" stroke="#d2c6b0" stroke-width="4"/>';
+    Sound.play('plop');
+    anim(egg, [{ transform: 'translateY(-60px) scale(.4)' }, { transform: 'translateY(0) scale(1.1,.9)' }, { transform: 'scale(1)' }], 400);
+    await K.wait(500);
+    for (let i = 0; i < 3; i++) { anim(egg, [{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }, { transform: 'rotate(0)' }], 300); await K.wait(380); }
+    Sound.play('crack');
+    egg.innerHTML = '<path d="M-22 -26 L-14 -32 L-6 -24 L2 -32 L10 -24 L18 -32 L22 -26 Q22 0 0 0 Q-22 0 -22 -26Z" fill="#fff8ea" stroke="#d2c6b0" stroke-width="4"/>' +
+      '<g class="chick"><circle cy="-44" r="20" fill="#ffe14d" stroke="#e0b000" stroke-width="3"/><circle cx="-7" cy="-48" r="3.5" fill="#2a2230"/><circle cx="7" cy="-48" r="3.5" fill="#2a2230"/><path d="M-5 -40 L5 -40 L0 -33Z" fill="#ff9f1c"/></g>';
+    const chick = egg.querySelector('.chick');
+    anim(chick, [{ transform: 'translateY(20px)' }, { transform: 'translateY(-12px)' }, { transform: 'translateY(0)' }], 400);
+    Sound.play('peep');
+    sparkles(x, y - 50, { n: 8, colors: ['#ffe14d', '#fff'], spread: 70, size: 10 });
+    await K.wait(1300);
+    Sound.play('peep');
+    const a = anim(g, [{ opacity: 1, transform: `translate(${x}px,${y}px) scale(${m.scale})` }, { opacity: 0, transform: `translate(${x + 80}px,${y - 60}px) scale(${m.scale * 0.5})` }], 600, { fill: 'forwards' });
+    if (a) a.onfinish = () => g.remove(); else g.remove();
+  }
+  function silly(m, quiet) {
+    const word = SILLY[m.type](m);
+    const h = headPos(m);
+    if (!quiet) talk('mus', h.x, h.y - 70, word, { pitch: 1.6 });
+    else K.bubble('mus', h.x, h.y - 70, word);
+  }
+
   /* solos: tap a musician on the stage */
   const SOLO = {
     pig(t, m) {
@@ -340,13 +500,26 @@
     duck(t, m) { [[67, 0.12], [72, 0.12], [76, 0.12], [79, 0.5]].forEach(([n, d], i) => { Sound.inst('trumpet', t + i * 0.13, n, d); at(t + i * 0.13, () => { pulse(m.part('p-bell'), 1.35, 150); mouthOpen(m, 200); }); }); },
     monkey(t, m) { for (let i = 0; i < 12; i++) { Sound.inst('shaker', t + i * 0.055, 1); at(t + i * 0.055, () => swing(m.part(i % 2 ? 'p-r' : 'p-l'), i % 2 ? 24 : -24, 70)); } },
     mouse(t, m) { Sound.inst('sing', t, 84, 0.9); Sound.inst('sing', t + 0.02, 79, 0.9); at(t, () => mouthOpen(m, 1000)); },
+    dog(t, m) { [72, 74, 76, 77, 79, 81, 83, 84, 86, 88].forEach((n, i) => { Sound.inst('piano', t + i * 0.045, [n], 0.8); at(t + i * 0.045, () => swing(m.part(i % 2 ? 'p-r' : 'p-l'), i % 2 ? -12 : 12, 80)); }); Sound.inst('piano', t + 0.5, [72, 76, 79, 84]); },
+    owl(t, m) { for (let i = 0; i < 8; i++) Sound.inst('violin', t + i * 0.07, i % 2 ? 86 : 84, 0.09); Sound.inst('violin', t + 0.56, 88, 0.7); at(t, () => anim(m.part('p-bow'), [0, 1, 2, 3, 4, 5, 6].map(k => ({ transform: k % 6 ? `translate(${k % 2 ? -24 : 10}px,${k % 2 ? -20 : 8}px)` : 'translate(0,0)' })), 900)); },
+    panda(t, m) { for (let i = 0; i < 10; i++) { Sound.inst('bongo', t + i * 0.07, i % 2); at(t + i * 0.07, () => swing(m.part(i % 2 ? 'p-r' : 'p-l'), i % 2 ? -24 : 24, 70)); } },
+    hen(t, m) { for (let i = 0; i < 6; i++) { Sound.inst('cowbell', t + i * 0.09, 1); at(t + i * 0.09, () => swing(m.part('p-r'), -26, 80)); } },
   };
 
   /* ---------- the beat clock: notes are scheduled a little ahead on the audio clock ---------- */
   let curStep = 0, curStepSched = 0, nextT = 0, party = false;
   function playStep(s, t) {
     const band = onStage();
-    band.forEach(m => { try { PARTS[m.type](s, t, m); } catch (e) { console.error(e); } });
+    band.forEach(m => {
+      try {
+        if (m.prop) {
+          PROPS[m.prop.type].play(s, t, m);
+          if (--m.prop.left <= 0) at(t, () => dropProp(m));
+        } else PARTS[m.type](s, t, m);
+      } catch (e) { console.error(e); }
+    });
+    // now and then someone in the band does something silly
+    if (s % 32 === 24 && band.length && Math.random() < 0.3) at(t, () => { const m = pick(onStage()); if (m && !m.locked) silly(m, true); });
     if (s % 4 === 0) {
       const big = party ? 26 : tempo === 'fast' ? 18 : 10;
       at(t, () => {
@@ -419,6 +592,7 @@
     else if (n < SPOTS.length) sayLion(LINES.more);
   }
   function leaveStage(m, hop) {
+    if (m.prop) dropProp(m);
     if (m.spot >= 0 && SPOTS[m.spot].m === m) { lightSpot(SPOTS[m.spot], null); SPOTS[m.spot].m = null; }
     m.spot = -1;
     m.anim.classList.remove('open');
@@ -481,6 +655,150 @@
     }
   }
 
+  /* new friends: the animals waiting on the grass hop away and new ones drop in */
+  let curtainTaps = 0;
+  function newFriends() {
+    const seated = musicians.filter(m => m.spot < 0 && !m.held && !m.locked);
+    const present = new Set(musicians.map(m => m.type));
+    const fresh = TYPES.filter(t => !present.has(t)).sort(() => Math.random() - 0.5);
+    if (!seated.length || !fresh.length) return false;
+    seated.slice(0, fresh.length).forEach((m, i) => {
+      m.locked = true;
+      const x0 = m.x, y0 = m.y;
+      tween(500, t => { m.y = y0 - t * 900; m.x = x0 + Math.sin(t * 6) * 20; setPos(m); }).then(() => {
+        m.el.remove(); musicians.splice(musicians.indexOf(m), 1);
+        const n = makeMusician(fresh[i], m.seat);
+        n.y = -200; setPos(n);
+        setTimeout(() => moveTo(n, SEATS[n.seat].x, SEATS[n.seat].y, SEAT_SCALE, 0).then(() => { Sound.play('land'); sparkles(n.x, n.y - 60, { n: 8, colors: [ANIMALS[n.type].main, '#fff'], spread: 90 }); }), i * 150);
+      });
+    });
+    Sound.play('swoosh');
+    return true;
+  }
+
+  function tickleTail() {
+    Sound.play('tickle');
+    lion.classList.add('giggle');
+    setTimeout(() => lion.classList.remove('giggle'), 1200);
+    anim(lion.querySelector('.bd-ltail'), [0, 1, 2, 3, 4, 5, 6].map(k => ({ transform: `rotate(${k % 6 ? (k % 2 ? 25 : -20) : 0}deg)` })), 700);
+    anim(lionAnim, [0, 1, 2, 3, 4].map(k => ({ transform: `translateX(${k % 4 ? (k % 2 ? 6 : -6) : 0}px)` })), 500);
+    sayLion(['Hee hee! That tickles!', 'Not my tail!'], true);
+  }
+  function stomp() {
+    const t = Sound.time();
+    if (t != null) { Sound.inst('kick', t + 0.01); Sound.inst('crash', t + 0.01); }
+    anim(lionAnim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)' }, { transform: 'translateY(0) scale(1.06,.94)' }, { transform: 'translateY(0)' }], 450);
+    setTimeout(() => {
+      musicians.forEach(m => anim(m.anim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-30px)' }, { transform: 'translateY(0)' }], 350));
+      sparkles(315, 790, { n: 8, colors: ['#c9a35a', '#a47a3a'], shape: 'dot', spread: 100, size: 10 });
+    }, 220);
+  }
+  // a musician dropped on the lion gets a big hug and a toss up high
+  async function lionHug(m) {
+    m.locked = true;
+    Sound.play('love');
+    lion.classList.add('giggle');
+    sparkles(315, 480, { n: 10, colors: ['#ff5c8a', '#ff8fb3', '#ffc2d6'], spread: 120, size: 16, shape: 'heart', dur: 1100 });
+    sayLion(['Big lion hug!', 'I love my band!'], true);
+    const x0 = m.x, y0 = m.y;
+    await tween(300, t => { m.x = lerp(x0, 380, t); m.y = lerp(y0, 640, t); setPos(m); });
+    anim(m.anim, [{ transform: 'scale(1)' }, { transform: 'scale(1.1,.85)' }, { transform: 'scale(1)' }], 400);
+    await K.wait(600);
+    lion.classList.remove('giggle');
+    Sound.play('toss');
+    m.locked = false;
+    leaveStage(m, 260).then(() => Sound.play('land'));
+  }
+
+  /* the balloon brings silly instruments: drag one onto a musician or the lion */
+  const balloon = $('#bd-balloon'), propsG = $('#bd-props');
+  const props = [];
+  function tapBalloon() {
+    anim(balloon.querySelector('.anim'), [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-20px) rotate(-6deg)' }, { transform: 'translateY(4px) rotate(5deg)' }, { transform: 'translateY(0) rotate(0)' }], 600);
+    const held = new Set(musicians.filter(m => m.prop).map(m => m.prop.type).concat(props.map(p => p.type)));
+    const type = pick(PROP_TYPES.filter(t => !held.has(t)).concat(held.size >= PROP_TYPES.length ? PROP_TYPES : []));
+    if (!type) return;
+    while (props.length >= 3) removePropSticker(props[0], true);
+    const g = el('g', { class: 'tap bd-propsticker', 'data-act': 'prop' }, propsG);
+    const inner = el('g', {}, g);
+    el('circle', { r: 64, fill: 'transparent' }, inner);
+    el('g', { class: 'bd-float' }, inner).innerHTML = PROPS[type].art;
+    const P = { type, el: g, inner, x: 380, y: 330 };
+    g.__p = P; props.push(P);
+    const vb = visibleBox(80);
+    const to = { x: rand(Math.max(vb.x0, 520), Math.min(vb.x1, 1300)), y: rand(260, 340) };
+    Sound.play('pop');
+    tween(800, t => { P.x = lerp(380, to.x, t); P.y = lerp(330, to.y, t) - Math.sin(Math.PI * t) * 120; setProp(P, lerp(0.3, 1, Math.min(1, t * 1.5))); }).then(() => { Sound.play('land'); propSound(P.type); });
+  }
+  function setProp(P, sc = 1) { P.el.setAttribute('transform', `translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) scale(${sc.toFixed(3)})`); }
+  function removePropSticker(P, poof) {
+    props.splice(props.indexOf(P), 1);
+    if (poof) { Sound.play('poof'); sparkles(P.x, P.y, { n: 6, colors: ['#fff', '#e8f4ff'], spread: 60, size: 10 }); }
+    P.el.remove();
+  }
+  function propSound(type) {
+    const t = Sound.time();
+    if (t == null) return;
+    if (type === 'kazoo') [76, 79, 84].forEach((n, i) => Sound.inst('kazoo', t + i * 0.15, n - 12, 0.14));
+    if (type === 'whistle') Sound.inst('slide', t, true, 0.5);
+    if (type === 'horn') { Sound.inst('horn', t); Sound.inst('horn', t + 0.25); }
+    if (type === 'chicken') Sound.inst('chicken', t);
+  }
+  function propDropped(P) {
+    // who is it over? the nearest head, or the lion
+    let best = null, bd = 150;
+    musicians.forEach(m => { const h = headPos(m); const d = Math.hypot(h.x - P.x, h.y + 20 - P.y); if (d < bd) { bd = d; best = m; } });
+    if (best) {
+      removePropSticker(P, false);
+      if (best.prop) dropProp(best);
+      giveProp(best, P.type);
+      Sound.play('pop');
+      const h = headPos(best);
+      K.bubble('mus', h.x, h.y - 70, PROPS[P.type].word);
+      if (best.spot < 0) {
+        // waiting animals just give it one try
+        propSound(P.type); mouthOpen(best, 500);
+        anim(best.anim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-30px) rotate(-6deg)' }, { transform: 'translateY(0)' }], 500);
+        setTimeout(() => dropProp(best), 1400);
+      } else sayLion(['Silly music!', 'That sounds funny!']);
+      return true;
+    }
+    if (P.x < 460 && P.y > 380) {
+      removePropSticker(P, false);
+      propSound(P.type);
+      lionTalk(700);
+      anim(lionAnim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-30px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(0)' }], 500);
+      sayLion([PROPS[P.type].word, 'Ha ha! Silly!'], true);
+      return true;
+    }
+    return false;
+  }
+
+  /* footlights are little drums: tap or swipe along them */
+  const FOOT_NOTES = [52, 55, 57, 60, 62, 64, 67, 69];
+  const foots = [...svg.querySelectorAll('#bd-footlights circle')].map((c, i) => {
+    c.setAttribute('class', 'tap bd-fl'); c.dataset.act = 'foot'; c.dataset.i = i;
+    const hit = el('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: 30, fill: 'transparent', class: 'tap bd-hit', 'data-act': 'foot', 'data-i': i }, c.parentNode);
+    return { c, hit, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), i };
+  });
+  function hitFoot(F) {
+    const t = Sound.time();
+    if (t != null) Sound.inst('tom', t + 0.01, FOOT_NOTES[F.i]);
+    const col = pick(RAINBOW);
+    anim(F.c, [{ fill: col, transform: 'scale(1.6)' }, { fill: col, transform: 'scale(1)', offset: 0.5 }, { transform: 'scale(1)' }], 500);
+    sparkles(F.x, F.y - 10, { n: 4, colors: [col, '#fff'], spread: 50, size: 9 });
+  }
+  const footAt = p => foots.find(F => Math.abs(F.x - p.x) < 58 && Math.abs(F.y - p.y) < 40);
+
+  /* the disco ball: give it a spin */
+  function tapDisco() {
+    if (!party) return;
+    Sound.play('disco');
+    anim(disco.querySelector('.bd-facets'), [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], 600);
+    anim(disco.querySelector('circle'), [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 400);
+    sparkles(930, 190, { n: 16, colors: ['#fff', '#bfefff', '#ffe14d', '#ff8fb3'], spread: 260, size: 12 });
+  }
+
   /* curtains: a drum roll and a big ta-da */
   async function tapCurtain() {
     if (tapCurtain.busy) return;
@@ -492,12 +810,16 @@
     const vb = visibleBox(60);
     sparkles((vb.x0 + vb.x1) / 2 + 130, 300, { n: 24, colors: RAINBOW, shape: 'bit', spread: 380, size: 16, dur: 1400 });
     musicians.forEach((m, i) => setTimeout(() => anim(m.anim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-50px) rotate(-10deg)' }, { transform: 'translateY(0) rotate(0)' }], 450), i * 60));
-    if (Math.random() < 0.6) sayLion(['Ta-da!', 'Hooray!'], true);
+    curtainTaps++;
+    if (curtainTaps % 3 === 0 && newFriends()) sayLion(['New friends!', 'Say hello to the new band!'], true);
+    else if (Math.random() < 0.6) sayLion(['Ta-da!', 'Hooray!'], true);
     tapCurtain.busy = false;
   }
 
   /* seated animals: a tap shows off their sound and a see-through copy shows where to go */
   function tapSeated(m) {
+    m.taps++;
+    if (m.taps % 3 === 0) { silly(m); return; }
     const A = ANIMALS[m.type], t = Sound.time();
     if (t != null) SOLO[m.type](t + 0.02, m);
     anim(m.anim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-40px) rotate(-8deg)' }, { transform: 'translateY(0) rotate(6deg)' }, { transform: 'translateY(0) rotate(0)' }], 550);
@@ -521,6 +843,7 @@
   }
   function tapOnStage(m) {
     m.taps++;
+    if (m.taps % 3 === 0) { silly(m); return; }
     const t = Sound.time();
     if (t != null) SOLO[m.type](t + 0.02, m);
     const S = SPOTS[m.spot];
@@ -557,7 +880,26 @@
       drag = { kind: 'bulbs', id: e.pointerId, last: B };
       return;
     }
-    if (act === 'lion-head') tapMane();
+    if (act === 'prop') {
+      const P = hit.__p;
+      if (!P) return;
+      e.preventDefault(); capture(e);
+      propsG.appendChild(P.el);
+      drag = { kind: 'prop', id: e.pointerId, P, ox: p.x - P.x, oy: p.y - P.y, cx: e.clientX, cy: e.clientY, moved: false };
+      return;
+    }
+    if (act === 'foot') {
+      capture(e);
+      const F = foots[+hit.dataset.i];
+      hitFoot(F);
+      drag = { kind: 'foots', id: e.pointerId, last: F };
+      return;
+    }
+    if (act === 'balloon') tapBalloon();
+    else if (act === 'disco') tapDisco();
+    else if (act === 'lion-tail') tickleTail();
+    else if (act === 'lion-stomp') stomp();
+    else if (act === 'lion-head') tapMane();
     else if (act === 'lion') tapLion();
     else if (act === 'curtain') tapCurtain();
   });
@@ -570,6 +912,20 @@
       const B = bulbAt(p);
       if (B && B !== drag.last) ringBulb(B);
       drag.last = B || drag.last;
+      return;
+    }
+    if (drag.kind === 'foots') {
+      const F = footAt(p);
+      if (F && F !== drag.last) hitFoot(F);
+      drag.last = F || drag.last;
+      return;
+    }
+    if (drag.kind === 'prop') {
+      if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) > 12) { drag.moved = true; Sound.play('pop'); }
+      if (!drag.moved) return;
+      const vb = visibleBox(40), P = drag.P;
+      P.x = clamp(p.x - drag.ox, vb.x0, vb.x1); P.y = clamp(p.y - drag.oy, vb.y0, vb.y1);
+      setProp(P, 1.15);
       return;
     }
     const m = drag.m;
@@ -607,7 +963,15 @@
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
-    if (d.kind === 'bulbs') return;
+    if (d.kind === 'bulbs' || d.kind === 'foots') return;
+    if (d.kind === 'prop') {
+      const P = d.P;
+      setProp(P, 1);
+      if (e.cancel) return;
+      if (!d.moved) { propSound(P.type); anim(P.inner, [{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-14deg) scale(1.2)' }, { transform: 'rotate(10deg) scale(1)' }, { transform: 'rotate(0)' }], 450); return; }
+      if (!propDropped(P)) Sound.play('land');
+      return;
+    }
     const m = d.m;
     svg.classList.remove('dragging');
     SPOTS.forEach(o => o.ring.classList.remove('bd-target'));
@@ -618,6 +982,7 @@
     }
     m.held = false;
     m.el.classList.remove('held');
+    if (!e.cancel && m.x < 470 && m.y > 420) { lionHug(m); return; }
     const S = e.cancel ? null : spotFor(m);
     if (!S) { leaveStage(m, 60).then(() => Sound.play('land')); return; }
     const i = SPOTS.indexOf(S);
@@ -678,11 +1043,12 @@
     },
     leave() { if (drag) endDrag({ pointerId: drag.id, cancel: true }); },
     clear() {
-      musicians.forEach(m => { if (m.spot >= 0) leaveStage(m); });
+      [...props].forEach(P => removePropSticker(P, true));
+      musicians.forEach(m => { if (m.prop) dropProp(m); if (m.spot >= 0) leaveStage(m); });
       setTempo('normal');
     },
   });
 
   // a tiny hook so automated play-tests can drive the game
-  window.__band = { musicians, SPOTS, joinStage, leaveStage, tapLion, tapMane, tapCurtain, tapOnStage, tapSeated, ringBulb, bulbs, shuffleLineup, get party() { return party; }, get tempo() { return tempo; } };
+  window.__band = { musicians, props, tapBalloon, propDropped, silly, newFriends, tickleTail, stomp, lionHug, hitFoot, foots, tapDisco, giveProp, ANIMALS, SPOTS, joinStage, leaveStage, tapLion, tapMane, tapCurtain, tapOnStage, tapSeated, ringBulb, bulbs, shuffleLineup, get party() { return party; }, get tempo() { return tempo; } };
 })();
