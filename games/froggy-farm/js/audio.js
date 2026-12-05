@@ -298,6 +298,13 @@ const Sound = (() => {
     slide(t, up, d = 0.6) { tone(B({ type: 'sine', f0: up ? 600 : 1800, f1: up ? 1800 : 600, dur: d, vol: 0.26, abs: t, a: 0.03, vib: 8, vibRate: 7 })); },
     horn(t) { tone(B({ type: 'sawtooth', f0: 380, f1: 340, dur: 0.18, vol: 0.2, lp: 1500, abs: t })); tone(B({ type: 'square', f0: 392, f1: 350, dur: 0.18, vol: 0.06, lp: 1200, abs: t })); },
     chicken(t) { tone(B({ type: 'sawtooth', f0: 700, f1: 1500, dur: 0.12, vol: 0.14, lp: 3000, abs: t, vib: 60, vibRate: 35 })); tone(B({ type: 'sawtooth', f0: 1500, f1: 500, dur: 0.35, vol: 0.14, lp: 3000, abs: t + 0.12, vib: 80, vibRate: 35 })); },
+    // an animal singing: o = { wave, lp, vib, rate, from, to (semitones), vol }
+    voice(t, m, d, o = {}) {
+      const { wave = 'triangle', lp = 2400, vib = 6, rate = 5.5, from = 0, to = 0, vol = 0.2 } = o;
+      const f0 = midi(m + from), f1 = midi(m + to);
+      tone(B({ type: wave, f0, f1, dur: d, vol, lp, abs: t, a: Math.min(0.05, d * 0.3), vib, vibRate: rate }));
+      tone(B({ type: 'sine', f0: f0 * 2, f1: f1 * 2, dur: d, vol: vol * 0.18, abs: t, a: Math.min(0.06, d * 0.3), vib: vib * 2, vibRate: rate }));
+    },
     sing(t, m, d = 0.6) {
       tone(B({ type: 'triangle', f0: midi(m) * 0.92, f1: midi(m), dur: 0.08, vol: 0.12, abs: t, a: 0.02 }));
       tone(B({ type: 'triangle', f0: midi(m), dur: d, vol: 0.22, abs: t + 0.06, a: 0.06, vib: 7, vibRate: 5.5, lp: 2600 }));

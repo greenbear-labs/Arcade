@@ -1,12 +1,12 @@
-/* The animal band: five animal musicians wait on the grass. Drag one onto the stage and it
- * joins the song right on the beat; every animal plays its own part (drums, tuba, xylophone,
- * guitar, trumpet, maracas or singing), so each one you add layers the music up. Drag it off
- * the stage and it stops. Tap a musician on stage for a solo. Tap the lion bandleader to make
- * the beat faster, then slow and sleepy, then just right again.
+/* The animal band: five animals wait on the grass with empty hands. Drag one onto the stage and
+ * it sings its own part of the song right on the beat (each animal has its own voice and line),
+ * so every singer you add layers the music up. Tap the lion bandleader and he hands out an
+ * instrument; drag it onto an animal and they hold it, and on the stage they play the
+ * instrument's part instead of singing. Drop an instrument on the lion and he eats it.
  * Secrets: the whole band on stage starts a party (disco ball, light beams, confetti and
- * sunglasses for everyone), the string lights play notes when you tap or swipe them, the
- * curtains do a drum roll, and every fourth tap on the lion's mane is a big roar.
- * Five of the seven animals show up on each visit. Nothing can go wrong. */
+ * sunglasses for everyone), the string lights and footlights play notes, the curtains do a drum
+ * roll, the lion's podium changes the speed, and every third tap on an animal is a funny trick.
+ * Five of the eleven animals show up on each visit. Nothing can go wrong. */
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -54,7 +54,7 @@
   const cheeks = (dx = 36, y = 14) => `<circle cx="${-dx}" cy="${y}" r="9" fill="#ff8fa8" opacity=".55"/><circle cx="${dx}" cy="${y}" r="9" fill="#ff8fa8" opacity=".55"/>`;
   const mouth = (y = 28, w = 12) => `<g class="m-closed"><path d="M${-w} ${y} Q0 ${y + 11} ${w} ${y}" stroke="#2a2230" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
     <g class="m-open"><ellipse cy="${y + 6}" rx="${w}" ry="${w * 0.9}" fill="#7a1d33"/><ellipse cy="${y + 11}" rx="${w * 0.55}" ry="${w * 0.35}" fill="#ff7a96"/></g>`;
-  const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="15" fill="var(--limb)" stroke="var(--dark)" stroke-width="4"/>`;
+  const hand = (x, y) => `<circle class="bd-hand" cx="${x}" cy="${y}" r="15" fill="var(--limb)" stroke="var(--dark)" stroke-width="4"/>`;
   const STICK = 'stroke="#c48a3c" stroke-width="7" stroke-linecap="round"';
   const GOLD = 'fill="#ffd34d" stroke="#c9a000" stroke-width="4" stroke-linejoin="round"';
 
@@ -222,8 +222,6 @@
 
   function animalArt(type) {
     const A = ANIMALS[type];
-    const shoulders = [[-46, -120], [46, -120]];
-    const arms = A.hands.map(([hx, hy], i) => `<path d="M${shoulders[i][0]} ${shoulders[i][1]} L${hx} ${hy}" stroke="var(--dark)" stroke-width="22" stroke-linecap="round"/><path d="M${shoulders[i][0]} ${shoulders[i][1]} L${hx} ${hy}" stroke="var(--limb)" stroke-width="15" stroke-linecap="round"/>`).join('');
     const bodyFill = A.wool ? '#ffffff' : 'var(--main)', bodyStroke = A.wool ? '#dcdce8' : 'var(--dark)';
     const wool = A.wool ? [[-54, -110], [-62, -70], [-50, -30], [54, -110], [62, -70], [50, -30], [0, -146], [-30, -140], [30, -140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="#fff" stroke="#dcdce8" stroke-width="4"/>`).join('') : '';
     return `<ellipse cy="4" rx="80" ry="14" fill="#000" opacity=".14"/>
@@ -232,9 +230,26 @@
       <ellipse cx="30" cy="-12" rx="26" ry="16" fill="var(--limb)" stroke="var(--dark)" stroke-width="4"/>
       ${wool}<ellipse cy="-82" rx="64" ry="72" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="5"/>
       ${A.wool ? '' : '<ellipse cy="-70" rx="40" ry="46" fill="var(--light)" opacity=".8"/>'}
-      ${arms}
+      <g class="bd-arms"></g>
       <g transform="translate(0,-182)"><g class="bd-head">${A.ears}<circle r="60" fill="var(--main)" stroke="var(--dark)" stroke-width="5"/>${A.face()}</g></g>
-      <g class="bd-inst">${A.inst()}</g><g class="bd-prop" transform="translate(70,-150)"></g>`;
+      <g class="bd-inst"></g>`;
+  }
+  const SHOULDERS = [[-46, -120], [46, -120]];
+  const armPath = (x0, y0, x1, y1) => `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="var(--dark)" stroke-width="22" stroke-linecap="round"/><path d="M${x0} ${y0} L${x1} ${y1}" stroke="var(--limb)" stroke-width="15" stroke-linecap="round"/>`;
+  // empty hands: arms up, ready to sing
+  const SING_ARMS = SHOULDERS.map(([x, y], i) => { const sd = i ? 1 : -1; return `<g transform="translate(${x},${y})"><g class="${i ? 'p-r' : 'p-l'}">${armPath(0, 0, sd * 34, -40)}${hand(sd * 34, -40)}</g></g>`; }).join('');
+  // give an animal an instrument to hold (or none: it sings)
+  function setInstrument(m, type) {
+    m.inst = type || null;
+    const arms = m.part('bd-arms'), ig = m.part('bd-inst');
+    if (!type) { arms.innerHTML = SING_ARMS; ig.innerHTML = ''; }
+    else {
+      const I = INSTR[type];
+      arms.innerHTML = I.hands.map(([hx, hy], i) => armPath(SHOULDERS[i][0], SHOULDERS[i][1], hx, hy)).join('');
+      ig.innerHTML = I.art();
+      anim(ig, [{ transform: 'translateY(-30px) scale(.6)', opacity: 0 }, { transform: 'translateY(0) scale(1.08)', opacity: 1 }, { transform: 'scale(1)' }], 300);
+    }
+    m.el.classList.toggle('has-inst', !!type);
   }
 
   /* ---------- musicians: each is a draggable animal that sits on a seat or a stage spot ---------- */
@@ -247,8 +262,9 @@
     const bob = el('g', { class: 'bd-bob' }, g);
     const a = el('g', { class: 'anim' }, bob);
     a.innerHTML = animalArt(type);
-    const m = { type, el: g, bob, anim: a, seat, spot: -1, x: SEATS[seat].x, y: SEATS[seat].y, scale: SEAT_SCALE, held: false, locked: false, taps: 0, prop: null };
+    const m = { type, el: g, bob, anim: a, seat, spot: -1, x: SEATS[seat].x, y: SEATS[seat].y, scale: SEAT_SCALE, held: false, locked: false, taps: 0, inst: null };
     m.part = cls => a.querySelector('.' + cls);
+    setInstrument(m, null);
     g.__m = m;
     musicians.push(m);
     setPos(m);
@@ -413,36 +429,18 @@
     },
   });
 
-  /* silly instruments from the balloon: whoever holds one plays it for two rounds */
+  /* silly instruments: the lion hands these out too */
   const PROPS = {
     kazoo: { word: 'Bzzzz!', art: `<path d="M-40 -9 L28 -14 L44 -24 L44 24 L28 14 L-40 9Z" fill="#ff5c8a" stroke="#c23160" stroke-width="4" stroke-linejoin="round"/><circle cx="2" cy="-12" r="9" fill="#ffd34d" stroke="#c9a000" stroke-width="3"/>`,
       play(s, t, m) { const n = XYLO[s]; if (n == null) return; Sound.inst('kazoo', t, n - 12, stepDur() * 1.8); at(t, () => { mouthOpen(m, stepDur() * 1600); propPulse(m); }); } },
     whistle: { word: 'Wheee!', art: `<rect x="-44" y="-9" width="70" height="18" rx="6" fill="#dfe6ee" stroke="#6b7680" stroke-width="4"/><path d="M26 0 H50" stroke="#6b7680" stroke-width="5"/><circle cx="54" r="10" fill="#ff4b4b" stroke="#c23131" stroke-width="3"/><rect x="-30" y="-9" width="10" height="9" fill="#6b7680"/>`,
       play(s, t, m) { const p = s % 16; if (p !== 0 && p !== 8) return; Sound.inst('slide', t, p === 0, stepDur() * 6); at(t, () => { mouthOpen(m, stepDur() * 6000); propPulse(m); anim(m.part('bd-head'), [{ transform: 'translateY(0)' }, { transform: `translateY(${p ? 10 : -16}px)` }, { transform: 'translateY(0)' }], stepDur() * 6000); }); } },
     horn: { word: 'Honk honk!', art: `<path d="M0 -8 L44 -26 L44 26 L0 8Z" fill="#ffd34d" stroke="#c9a000" stroke-width="4" stroke-linejoin="round"/><ellipse cx="-22" rx="26" ry="22" fill="#ff4b4b" stroke="#c23131" stroke-width="4"/><ellipse cx="-30" cy="-8" rx="7" ry="5" fill="#fff" opacity=".6"/>`,
-      play(s, t, m) { const p = s % 16; if (p !== 4 && p !== 12 && p !== 14) return; Sound.inst('horn', t); at(t, () => { const pr = m.part('bd-prop'); anim(pr.firstChild, [{ transform: 'scale(1)' }, { transform: 'scale(.7,1.2)' }, { transform: 'scale(1)' }], 160); }); } },
+      play(s, t, m) { const p = s % 16; if (p !== 4 && p !== 12 && p !== 14) return; Sound.inst('horn', t); at(t, () => anim(m.part('p-bell'), [{ transform: 'scale(1)' }, { transform: 'scale(.7,1.2)' }, { transform: 'scale(1)' }], 160)); } },
     chicken: { word: 'Bwaaak!', art: `<path d="M-46 6 Q-40 -24 0 -16 Q30 -12 36 -30 Q48 -44 56 -30 Q60 -14 44 0 Q20 22 -20 20 Q-44 22 -46 6Z" fill="#ffe14d" stroke="#e0b000" stroke-width="4" stroke-linejoin="round"/><path d="M42 -44 l4 -10 l6 8 l6 -6 l0 10Z" fill="#ff4b4b"/><path d="M58 -30 L72 -26 L58 -22Z" fill="#ff9f1c"/><circle cx="48" cy="-32" r="3" fill="#2a2230"/><path d="M-10 20 L-14 44 M6 20 L10 44" stroke="#ff9f1c" stroke-width="4"/>`,
       play(s, t, m) { const p = s % 16; if (p !== 0 && p !== 8 && p !== 12) return; Sound.inst('chicken', t); at(t, () => { propPulse(m); mouthOpen(m, 300); }); } },
   };
-  const PROP_TYPES = Object.keys(PROPS);
-  function propPulse(m) { const pr = m.part('bd-prop'); if (pr && pr.firstChild) anim(pr.firstChild, [{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.25) rotate(-10deg)' }, { transform: 'scale(1) rotate(0)' }], 200); }
-  function giveProp(m, type) {
-    const holder = m.part('bd-prop');
-    holder.innerHTML = '';
-    const g = el('g', {}, holder);
-    g.innerHTML = PROPS[type].art;
-    m.prop = { type, left: 32 };
-    anim(g, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 300);
-  }
-  function dropProp(m) {
-    const holder = m.part('bd-prop');
-    m.prop = null;
-    if (!holder.firstChild) return;
-    const g = holder.firstChild;
-    const a = anim(g, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(60px,-160px) rotate(300deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(80px,-200px) rotate(400deg) scale(0)', opacity: 0 }], 700, { fill: 'forwards' });
-    if (a) a.onfinish = () => g.remove(); else g.remove();
-    Sound.play('toss');
-  }
+  function propPulse(m) { anim(m.part('p-bell'), [{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.25) rotate(-10deg)' }, { transform: 'scale(1) rotate(0)' }], 200); }
 
   /* funny reactions: every animal has its own silly trick */
   const spinAt = (n, cy, deg, dur, up = 0) => anim(n, [{ transform: `translateY(${cy}px) rotate(0deg) translateY(${-cy}px)` }, { transform: `translateY(${cy - up}px) rotate(${deg / 2}deg) translateY(${-cy}px)` }, { transform: `translateY(${cy}px) rotate(${deg}deg) translateY(${-cy}px)` }], dur, { easing: 'ease-in-out' });
@@ -506,16 +504,106 @@
     hen(t, m) { for (let i = 0; i < 6; i++) { Sound.inst('cowbell', t + i * 0.09, 1); at(t + i * 0.09, () => swing(m.part('p-r'), -26, 80)); } },
   };
 
+  /* ---------- instruments: each one has its art (with the hands that hold it), its part and a solo ---------- */
+  const INST_FROM = { drums: 'pig', tuba: 'bear', xylophone: 'cat', guitar: 'sheep', trumpet: 'duck', maracas: 'monkey', mic: 'mouse', piano: 'dog', violin: 'owl', bongos: 'panda', cowbell: 'hen' };
+  const INST_NAME = { drums: 'a drum', tuba: 'a tuba', xylophone: 'a xylophone', guitar: 'a guitar', trumpet: 'a trumpet', maracas: 'maracas', mic: 'a microphone', piano: 'a piano', violin: 'a violin', bongos: 'bongos', cowbell: 'a cowbell', kazoo: 'a kazoo', whistle: 'a slide whistle', horn: 'a honk horn', chicken: 'a rubber chicken' };
+  const INSTR = {};
+  Object.entries(INST_FROM).forEach(([k, a]) => { INSTR[k] = { hands: ANIMALS[a].hands, art: ANIMALS[a].inst, part: PARTS[a], solo: SOLO[a], word: ANIMALS[a].word }; });
+  Object.keys(PROPS).forEach(k => {
+    INSTR[k] = {
+      hands: [[40, -150], [-48, -120]], word: PROPS[k].word, part: PROPS[k].play,
+      art: () => `<g transform="translate(40,-150)"><g class="p-bell">${PROPS[k].art}</g></g>${hand(40, -150)}${hand(-48, -120)}`,
+      solo: (t, m) => { propSound(k); at(t, () => { propPulse(m); mouthOpen(m, 400); }); },
+    };
+  });
+  // the microphone: whoever holds it sings the tune, loud and proud, in their own voice
+  INSTR.mic.part = (s, t, m) => singStep(s, t, m, 'lead');
+  INSTR.mic.solo = (t, m) => singPhrase(t, m, 12);
+  INSTR.mic.word = 'La la la!';
+  const INST_TYPES = Object.keys(INSTR);
+  function propSound(type) {
+    const t = Sound.time();
+    if (t == null) return;
+    if (type === 'kazoo') [76, 79, 84].forEach((n, i) => Sound.inst('kazoo', t + i * 0.15, n - 12, 0.14));
+    if (type === 'whistle') Sound.inst('slide', t, true, 0.5);
+    if (type === 'horn') { Sound.inst('horn', t); Sound.inst('horn', t + 0.25); }
+    if (type === 'chicken') Sound.inst('chicken', t);
+  }
+
+  /* ---------- singing: every animal has its own voice and its own line of the song ---------- */
+  const MEL = [[72, 76, 79, 76], [76, 72, 69, 72], [77, 81, 77, 72], [74, 79, 74, 71]];
+  const VOICES = {
+    pig: { syl: 'Oink', kind: 'bass', o: { wave: 'sawtooth', lp: 800, vib: 18, rate: 28, vol: 0.22 } },
+    bear: { syl: 'Mmm', kind: 'pad', o: { wave: 'triangle', lp: 900, vib: 4, rate: 5, vol: 0.26 } },
+    cat: { syl: 'Meow', kind: 'melody', o: { wave: 'triangle', lp: 2600, vib: 8, rate: 6, from: -4, vol: 0.2 } },
+    sheep: { syl: 'Baa', kind: 'harmony', o: { wave: 'sawtooth', lp: 1700, vib: 30, rate: 10, vol: 0.13 } },
+    duck: { syl: 'Quack', kind: 'offbeat', o: { wave: 'sawtooth', lp: 1500, from: 2, vol: 0.15 } },
+    monkey: { syl: 'Ooh', kind: 'call', o: { wave: 'triangle', lp: 2400, from: -7, vol: 0.22 } },
+    mouse: { syl: 'La', kind: 'high', o: { wave: 'sine', lp: 4000, vib: 10, rate: 6, vol: 0.2 } },
+    dog: { syl: 'Woof', kind: 'backbeat', o: { wave: 'sawtooth', lp: 1400, from: 5, to: -3, vol: 0.18 } },
+    owl: { syl: 'Hoo', kind: 'hoot', o: { wave: 'sine', lp: 2000, vib: 5, rate: 5, from: -1, vol: 0.3 } },
+    panda: { syl: 'Bum', kind: 'bum', o: { wave: 'triangle', lp: 1200, vol: 0.3 } },
+    hen: { syl: 'Bawk', kind: 'cluck', o: { wave: 'square', lp: 2200, from: 3, to: -2, vol: 0.09 } },
+    lion: { syl: 'Roar', kind: 'bass', o: { wave: 'sawtooth', lp: 900, vib: 20, rate: 22, vol: 0.22 } },
+  };
+  const LOW = { bass: -12, pad: -12, bum: -12, high: 12 };
+  // which note (and how many steps long) each kind of singer sings on step s
+  const LINES_SUNG = {
+    bass: (p, C) => p === 0 ? [C.root + 12, 3] : p === 8 ? [C.fifth + 12, 3] : p === 12 ? [C.root + 12, 2] : null,
+    pad: (p, C) => p === 0 ? [C.tri[0], 14] : null,
+    melody: (p, C, M) => p % 4 === 0 ? [M[p / 4], 3] : null,
+    lead: (p, C, M) => p % 4 === 0 ? [M[p / 4], 3] : p === 14 ? [M[3] + 2, 1] : null,
+    harmony: (p, C) => p === 0 || p === 8 ? [C.tri[1], 7] : null,
+    offbeat: (p, C) => p % 4 === 2 ? [C.tri[2], 1] : null,
+    call: (p, C) => p === 12 ? [C.tri[0] + 12, 1] : p === 14 ? [C.tri[2] + 12, 2] : null,
+    high: (p, C, M) => p === 0 || p === 8 ? [M[p / 4] + 12, 6] : null,
+    backbeat: (p, C) => p === 4 || p === 12 ? [C.root + 24, 1] : null,
+    hoot: (p, C) => p === 0 || p === 3 ? [C.tri[2] + 12, 2] : null,
+    bum: (p, C) => p === 0 || p === 6 || p === 8 ? [C.root + 12, 1] : p === 14 ? [C.fifth + 12, 1] : null,
+    cluck: (p, C) => p === 2 || p === 3 || p === 10 || p === 11 ? [C.root + 24, 0.6] : null,
+  };
+  function sylFx(x, y, text, color) {
+    const g = el('g', { transform: `translate(${x},${y})` }, layer.fx);
+    const t = el('text', { 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: color, stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke' }, g);
+    t.textContent = text;
+    const dx = rand(-40, 40);
+    const a = anim(t, [{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: `translate(${dx * 0.3}px,-30px) scale(1.1)`, opacity: 1, offset: 0.2 }, { transform: `translate(${dx}px,-110px) scale(1)`, opacity: 0 }], 1200);
+    if (a) a.onfinish = () => g.remove(); else setTimeout(() => g.remove(), 1200);
+  }
+  function singAnim(m, d, showSyl) {
+    const V = VOICES[m.type] || VOICES.lion;
+    mouthOpen(m, d * 1000 + 60);
+    anim(m.part('bd-head'), [{ transform: 'rotate(0) scale(1)' }, { transform: `rotate(${rand(-8, 8)}deg) scale(1.06)` }, { transform: 'rotate(0) scale(1)' }], Math.max(220, d * 1000), { easing: 'ease-in-out' });
+    if (!m.inst) { swing(m.part('p-l'), -20, 260); swing(m.part('p-r'), 20, 260); }
+    if (showSyl) { const h = headPos(m); sylFx(h.x + rand(-30, 30), h.y - 60 * m.scale, V.syl.toLowerCase(), ANIMALS[m.type] ? ANIMALS[m.type].dark : '#d96a00'); }
+  }
+  function singStep(s, t, m, kind) {
+    const V = VOICES[m.type] || VOICES.lion, p = s % 16, bar = s >> 4;
+    const r = LINES_SUNG[kind || V.kind](p, CHORDS[bar], MEL[bar]);
+    if (!r) return;
+    const d = stepDur() * r[1] * 0.92;
+    const o = kind === 'lead' ? Object.assign({}, V.o, { vol: V.o.vol * 1.4 }) : V.o;
+    Sound.inst('voice', t, r[0] + (kind === 'lead' && LOW[V.kind] < 0 ? 12 : 0), d, o);
+    at(t, () => singAnim(m, d, p % 8 === 0 || r[1] >= 3 && Math.random() < 0.4));
+  }
+  // a short song when you tap a singer
+  function singPhrase(t, m, up = 0) {
+    const V = VOICES[m.type] || VOICES.lion, sh = (LOW[V.kind] || 0) + up;
+    [[72, 0.16], [76, 0.16], [79, 0.16], [84, 0.45]].forEach(([n, d], i) => {
+      const tt = t + i * 0.18;
+      Sound.inst('voice', tt, n + sh, d, V.o);
+      at(tt, () => singAnim(m, d, i === 3));
+    });
+  }
+
   /* ---------- the beat clock: notes are scheduled a little ahead on the audio clock ---------- */
   let curStep = 0, curStepSched = 0, nextT = 0, party = false;
   function playStep(s, t) {
     const band = onStage();
     band.forEach(m => {
       try {
-        if (m.prop) {
-          PROPS[m.prop.type].play(s, t, m);
-          if (--m.prop.left <= 0) at(t, () => dropProp(m));
-        } else PARTS[m.type](s, t, m);
+        if (m.inst) INSTR[m.inst].part(s, t, m);
+        else singStep(s, t, m);
       } catch (e) { console.error(e); }
     });
     // now and then someone in the band does something silly
@@ -552,7 +640,7 @@
 
   /* ---------- joining and leaving the stage ---------- */
   const LINES = {
-    first: ['Yay! Let\'s make music!', 'One musician! Who\'s next?'],
+    first: ['Yay! A singer!', 'Sing it! Who\'s next?'],
     more: ['Sounds great!', 'Rock and roll!', 'More friends!', 'What a band!'],
     party: ['Everybody dance!', 'The whole band! Party time!'],
   };
@@ -592,7 +680,6 @@
     else if (n < SPOTS.length) sayLion(LINES.more);
   }
   function leaveStage(m, hop) {
-    if (m.prop) dropProp(m);
     if (m.spot >= 0 && SPOTS[m.spot].m === m) { lightSpot(SPOTS[m.spot], null); SPOTS[m.spot].m = null; }
     m.spot = -1;
     m.anim.classList.remove('open');
@@ -624,18 +711,15 @@
     lion.classList.toggle('sleepy', t === 'slow');
   }
   function tapLion() {
-    if (!onStage().length) {
-      Sound.play('roar');
-      anim(lionAnim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(0)' }], 400);
-      sayLion(['Drag a friend onto the stage!', 'Who wants to play?'], true);
-      hintShow();
-      return;
-    }
+    if (lionBusy) return;
+    giveFromLion();
+  }
+  function cycleTempo() {
     const next = { normal: 'fast', fast: 'slow', slow: 'normal' }[tempo];
     setTempo(next);
     Sound.play(next === 'slow' ? 'night' : next === 'fast' ? 'whirr' : 'day');
     anim(lionArm, [{ transform: 'rotate(0)' }, { transform: 'rotate(-200deg)' }, { transform: 'rotate(-360deg)' }], 600, { easing: 'ease-in-out' });
-    sayLion(next === 'fast' ? ['Faster!', 'Super fast!'] : next === 'slow' ? ['Nice and slow...', 'Sleepy song...'] : ['Just right!', 'Back to the beat!'], true);
+    if (onStage().length) sayLion(next === 'fast' ? ['Faster!', 'Super fast!'] : next === 'slow' ? ['Nice and slow...', 'Sleepy song...'] : ['Just right!', 'Back to the beat!'], true);
     onStage().forEach((m, i) => setTimeout(() => anim(m.anim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-40px) rotate(-6deg)' }, { transform: 'translateY(0)' }], 400), i * 70));
   }
   function tapMane() {
@@ -663,6 +747,7 @@
     const fresh = TYPES.filter(t => !present.has(t)).sort(() => Math.random() - 0.5);
     if (!seated.length || !fresh.length) return false;
     seated.slice(0, fresh.length).forEach((m, i) => {
+      letGo(m);
       m.locked = true;
       const x0 = m.x, y0 = m.y;
       tween(500, t => { m.y = y0 - t * 900; m.x = x0 + Math.sin(t * 6) * 20; setPos(m); }).then(() => {
@@ -685,6 +770,7 @@
     sayLion(['Hee hee! That tickles!', 'Not my tail!'], true);
   }
   function stomp() {
+    cycleTempo();
     const t = Sound.time();
     if (t != null) { Sound.inst('kick', t + 0.01); Sound.inst('crash', t + 0.01); }
     anim(lionAnim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-50px)' }, { transform: 'translateY(0) scale(1.06,.94)' }, { transform: 'translateY(0)' }], 450);
@@ -710,67 +796,142 @@
     leaveStage(m, 260).then(() => Sound.play('land'));
   }
 
-  /* the balloon brings silly instruments: drag one onto a musician or the lion */
+  /* the hot-air balloon just loves a poke */
   const balloon = $('#bd-balloon'), propsG = $('#bd-props');
-  const props = [];
   function tapBalloon() {
-    anim(balloon.querySelector('.anim'), [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-20px) rotate(-6deg)' }, { transform: 'translateY(4px) rotate(5deg)' }, { transform: 'translateY(0) rotate(0)' }], 600);
-    const held = new Set(musicians.filter(m => m.prop).map(m => m.prop.type).concat(props.map(p => p.type)));
-    const type = pick(PROP_TYPES.filter(t => !held.has(t)).concat(held.size >= PROP_TYPES.length ? PROP_TYPES : []));
-    if (!type) return;
-    while (props.length >= 3) removePropSticker(props[0], true);
-    const g = el('g', { class: 'tap bd-propsticker', 'data-act': 'prop' }, propsG);
+    Sound.play('swoosh');
+    anim(balloon.querySelector('.anim'), [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-60px) rotate(-8deg)' }, { transform: 'translateY(-20px) rotate(6deg)' }, { transform: 'translateY(0) rotate(0)' }], 1200, { easing: 'ease-in-out' });
+    sparkles(330, 330, { n: 8, colors: ['#ff5c8a', '#ffe14d', '#fff'], spread: 80, size: 10 });
+  }
+
+  /* instruments on the loose: tap the lion and one pops out of his hat; drag it to an animal */
+  const props = [];
+  const LION_HAT = { x: 315, y: 800 - 400 * 0.8 };
+  function pickInstrument() {
+    const busy = new Set(musicians.filter(m => m.inst).map(m => m.inst).concat(props.map(P => P.type)));
+    const free = INST_TYPES.filter(t => !busy.has(t));
+    // the first few are always real instruments; silly ones come later
+    const real = free.filter(t => INST_FROM[t]);
+    return pick(given < 2 && real.length ? real : free.length ? free : INST_TYPES);
+  }
+  let given = 0, lionBusy = false;
+  function makeSticker(type, from, to) {
+    while (props.length >= 4) removePropSticker(props[0], true);
+    const g = el('g', { class: 'tap bd-isticker', 'data-act': 'prop' }, propsG);
     const inner = el('g', {}, g);
-    el('circle', { r: 64, fill: 'transparent' }, inner);
-    el('g', { class: 'bd-float' }, inner).innerHTML = PROPS[type].art;
-    const P = { type, el: g, inner, x: 380, y: 330 };
+    const fl = el('g', { class: 'bd-float' }, inner);
+    const art = el('g', {}, fl);
+    art.innerHTML = INSTR[type].art();
+    // center the instrument on the sticker and make it a good size to grab
+    let b = { x: -60, y: -60, width: 120, height: 120 };
+    try { const bb = art.getBBox(); if (bb.width) b = bb; } catch (e) {}
+    const sc = Math.min(1.3, 150 / Math.max(b.width, b.height));
+    art.setAttribute('transform', `scale(${sc.toFixed(3)}) translate(${(-b.x - b.width / 2).toFixed(1)},${(-b.y - b.height / 2).toFixed(1)})`);
+    el('circle', { r: 80, fill: 'transparent' }, inner);
+    const P = { type, el: g, inner, x: from.x, y: from.y };
     g.__p = P; props.push(P);
-    const vb = visibleBox(80);
-    const to = { x: rand(Math.max(vb.x0, 520), Math.min(vb.x1, 1300)), y: rand(260, 340) };
-    Sound.play('pop');
-    tween(800, t => { P.x = lerp(380, to.x, t); P.y = lerp(330, to.y, t) - Math.sin(Math.PI * t) * 120; setProp(P, lerp(0.3, 1, Math.min(1, t * 1.5))); }).then(() => { Sound.play('land'); propSound(P.type); });
+    setProp(P, 0.3);
+    tween(800, t => { P.x = lerp(from.x, to.x, t); P.y = lerp(from.y, to.y, t) - Math.sin(Math.PI * t) * 160; setProp(P, lerp(0.3, 1, Math.min(1, t * 1.5))); })
+      .then(() => { if (P.el.isConnected) { Sound.play('land'); anim(P.inner, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.2,.8)' }, { transform: 'scale(1)' }], 300); } });
+    return P;
+  }
+  function stickerSpot() {
+    const vb = visibleBox(90);
+    let best = null, bestD = -1;
+    for (let i = 0; i < 30; i++) {
+      const p = { x: rand(Math.max(vb.x0, 560), Math.min(vb.x1, 1320)), y: rand(Math.max(vb.y0, 260), 380) };
+      const d = props.reduce((m, P) => Math.min(m, Math.hypot(P.x - p.x, P.y - p.y)), 9999);
+      if (d > 170) return p;
+      if (d > bestD) { bestD = d; best = p; }
+    }
+    return best || { x: 930, y: 330 };
+  }
+  function giveFromLion() {
+    const type = pickInstrument();
+    given++;
+    Sound.play('boing');
+    lion.classList.add('giggle');
+    setTimeout(() => lion.classList.remove('giggle'), 700);
+    anim(lion.querySelector('.bd-hat-anim'), [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-50px) rotate(-14deg)' }, { transform: 'translateY(0) rotate(0)' }], 600);
+    anim(lionAnim, [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-20px) scale(.96,1.05)' }, { transform: 'translateY(0) scale(1)' }], 450);
+    setTimeout(() => {
+      Sound.play('pop');
+      sparkles(LION_HAT.x, LION_HAT.y, { n: 10, colors: RAINBOW, spread: 90 });
+      makeSticker(type, LION_HAT, stickerSpot());
+    }, 220);
+    sayLion(onStage().length || musicians.some(m => m.inst) ? [`Here's ${INST_NAME[type]}!`, `Ooh, ${INST_NAME[type]}!`] : [`Here's ${INST_NAME[type]}! Give it to a friend!`], true);
   }
   function setProp(P, sc = 1) { P.el.setAttribute('transform', `translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) scale(${sc.toFixed(3)})`); }
   function removePropSticker(P, poof) {
-    props.splice(props.indexOf(P), 1);
+    const i = props.indexOf(P);
+    if (i >= 0) props.splice(i, 1);
     if (poof) { Sound.play('poof'); sparkles(P.x, P.y, { n: 6, colors: ['#fff', '#e8f4ff'], spread: 60, size: 10 }); }
     P.el.remove();
   }
-  function propSound(type) {
+  // an animal lets go of its instrument and it hops off to wait for someone else
+  function letGo(m) {
+    if (!m.inst) return;
+    const type = m.inst, from = { x: m.x + 40 * m.scale, y: m.y - 120 * m.scale };
+    setInstrument(m, null);
+    Sound.play('toss');
+    makeSticker(type, from, stickerSpot());
+  }
+  function giveTo(m, type) {
+    if (m.inst) letGo(m);
+    setInstrument(m, type);
+    Sound.play('pop');
+    const h = headPos(m);
+    sparkles(m.x, m.y - 120 * m.scale, { n: 8, colors: ['#ffe14d', '#fff', ANIMALS[m.type].main], spread: 90 });
+    anim(m.anim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-30px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(0)' }], 450);
+    if (m.spot < 0) {
+      // waiting on the grass: they give it a little try and hold on to it
+      const t = Sound.time();
+      if (t != null) INSTR[type].solo(t + 0.05, m);
+      K.bubble('mus', h.x, h.y - 70, INSTR[type].word);
+    } else {
+      K.bubble('mus', h.x, h.y - 70, INSTR[type].word);
+      sayLion(['Now you\'re playing!', 'What a sound!', 'Rock and roll!']);
+    }
+  }
+  // the lion gobbles up an instrument, then burps out its music
+  async function lionEat(P) {
+    lionBusy = true;
+    removePropSticker(P, false);
+    const type = P.type;
+    const g = el('g', {}, layer.fx);
+    g.innerHTML = P.el.querySelector('.bd-float').innerHTML;
+    const mouthAt = { x: 315, y: 800 - 318 * 0.8 + 44 };
+    lion.classList.add('open');
+    Sound.play('slurp');
+    const x0 = P.x, y0 = P.y;
+    await tween(380, t => g.setAttribute('transform', `translate(${lerp(x0, mouthAt.x, t).toFixed(1)},${lerp(y0, mouthAt.y, t).toFixed(1)}) scale(${lerp(1, 0.15, t).toFixed(3)})`));
+    g.remove();
+    lion.classList.remove('open');
+    Sound.play('munch', 4);
+    for (let i = 0; i < 4; i++) setTimeout(() => { lion.classList.toggle('open', i % 2 === 0); anim(lionHead, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.06,.94)' }, { transform: 'scale(1,1)' }], 150); }, i * 160);
+    await K.wait(700);
+    lion.classList.remove('open');
+    Sound.play('gulp');
+    anim(lionAnim, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.14,.92)' }, { transform: 'scale(1.1,.95)', offset: 0.7 }, { transform: 'scale(1,1)' }], 900);
+    await K.wait(650);
+    // a burp that comes out as music
+    Sound.play('burp');
+    lion.classList.add('open', 'giggle');
+    const fake = { type: 'lion', x: 315, y: 800, scale: 0.8, inst: type, anim: document.createElementNS(K.NS, 'g'), part: () => null };
     const t = Sound.time();
-    if (t == null) return;
-    if (type === 'kazoo') [76, 79, 84].forEach((n, i) => Sound.inst('kazoo', t + i * 0.15, n - 12, 0.14));
-    if (type === 'whistle') Sound.inst('slide', t, true, 0.5);
-    if (type === 'horn') { Sound.inst('horn', t); Sound.inst('horn', t + 0.25); }
-    if (type === 'chicken') Sound.inst('chicken', t);
+    if (t != null) INSTR[type].solo(t + 0.5, fake);
+    for (let i = 0; i < 4; i++) setTimeout(() => noteFx(mouthAt.x + rand(-30, 30), mouthAt.y - 30, pick(RAINBOW)), 500 + i * 120);
+    sayLion(['Yum! Crunchy music!', 'Burp! Excuse me!', 'Mmm, tasty!', 'That was delicious!'], true);
+    await K.wait(1200);
+    lion.classList.remove('open', 'giggle');
+    lionBusy = false;
   }
   function propDropped(P) {
-    // who is it over? the nearest head, or the lion
-    let best = null, bd = 150;
-    musicians.forEach(m => { const h = headPos(m); const d = Math.hypot(h.x - P.x, h.y + 20 - P.y); if (d < bd) { bd = d; best = m; } });
-    if (best) {
-      removePropSticker(P, false);
-      if (best.prop) dropProp(best);
-      giveProp(best, P.type);
-      Sound.play('pop');
-      const h = headPos(best);
-      K.bubble('mus', h.x, h.y - 70, PROPS[P.type].word);
-      if (best.spot < 0) {
-        // waiting animals just give it one try
-        propSound(P.type); mouthOpen(best, 500);
-        anim(best.anim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-30px) rotate(-6deg)' }, { transform: 'translateY(0)' }], 500);
-        setTimeout(() => dropProp(best), 1400);
-      } else sayLion(['Silly music!', 'That sounds funny!']);
-      return true;
-    }
-    if (P.x < 460 && P.y > 380) {
-      removePropSticker(P, false);
-      propSound(P.type);
-      lionTalk(700);
-      anim(lionAnim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-30px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(0)' }], 500);
-      sayLion([PROPS[P.type].word, 'Ha ha! Silly!'], true);
-      return true;
-    }
+    // dropped on an animal: the nearest one under it holds it
+    let best = null, bd = 140;
+    musicians.forEach(m => { if (m.held || m.locked) return; const d = Math.hypot(m.x - P.x, m.y - 130 * m.scale - P.y); if (d < bd) { bd = d; best = m; } });
+    if (best) { removePropSticker(P, false); giveTo(best, P.type); return true; }
+    if (P.x < 470 && P.y > 380 && !lionBusy) { lionEat(P); return true; }
     return false;
   }
 
@@ -820,12 +981,11 @@
   function tapSeated(m) {
     m.taps++;
     if (m.taps % 3 === 0) { silly(m); return; }
-    const A = ANIMALS[m.type], t = Sound.time();
-    if (t != null) SOLO[m.type](t + 0.02, m);
+    const t = Sound.time(), V = VOICES[m.type];
+    if (t != null) { if (m.inst) INSTR[m.inst].solo(t + 0.02, m); else singPhrase(t + 0.02, m); }
     anim(m.anim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-40px) rotate(-8deg)' }, { transform: 'translateY(0) rotate(6deg)' }, { transform: 'translateY(0) rotate(0)' }], 550);
-    mouthOpen(m, 500);
     const h = headPos(m);
-    talk('mus', h.x, h.y - 70, A.word, { pitch: 1.6 });
+    K.bubble('mus', h.x, h.y - 70, m.inst ? INSTR[m.inst].word : `${V.syl} ${V.syl.toLowerCase()}!`);
     const free = SPOTS.map((S, i) => [S, i]).filter(([S]) => !S.m);
     if (free.length) setTimeout(() => ghostTo(m, pick(free)[0]), 600);
   }
@@ -845,7 +1005,7 @@
     m.taps++;
     if (m.taps % 3 === 0) { silly(m); return; }
     const t = Sound.time();
-    if (t != null) SOLO[m.type](t + 0.02, m);
+    if (t != null) { if (m.inst) INSTR[m.inst].solo(t + 0.02, m); else singPhrase(t + 0.02, m, 12); }
     const S = SPOTS[m.spot];
     anim(m.anim, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-60px) rotate(-12deg) scale(1.05)' }, { transform: 'translateY(-60px) rotate(12deg) scale(1.05)' }, { transform: 'translateY(0) rotate(0)' }], 650);
     sparkles(S.x, S.y - 220, { n: 8, colors: [ANIMALS[m.type].main, '#fff', '#ffe14d'], spread: 100 });
@@ -999,6 +1159,16 @@
   svg.addEventListener('pointercancel', e => endDrag({ pointerId: e.pointerId, cancel: true }));
 
   /* ---------- gentle hints when nothing happens ---------- */
+  function ghostProp(P, m) {
+    const g = el('g', { opacity: 0 }, layer.fx);
+    g.innerHTML = P.el.querySelector('.bd-float').innerHTML;
+    const to = { x: m.x, y: m.y - 130 * m.scale };
+    return tween(1100, t => {
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      g.setAttribute('transform', `translate(${lerp(P.x, to.x, e).toFixed(1)},${(lerp(P.y, to.y, e) - Math.sin(Math.PI * e) * 60).toFixed(1)})`);
+      g.setAttribute('opacity', (Math.sin(Math.PI * t) * 0.5).toFixed(2));
+    }).then(() => g.remove());
+  }
   function hintShow() {
     const seated = musicians.filter(m => m.spot < 0 && !m.locked && !m.held);
     const free = SPOTS.filter(S => !S.m);
@@ -1020,13 +1190,22 @@
   setInterval(() => {
     if (App.current !== 'band' || performance.now() - lastInput < 10000 || hints >= 3 || drag) return;
     lastInput = performance.now(); hints++;
-    if (!hintShow()) {
-      Sound.play('roar');
-      anim(lionArm, [{ transform: 'rotate(0)' }, { transform: 'rotate(-40deg)' }, { transform: 'rotate(20deg)' }, { transform: 'rotate(0)' }], 800);
-      if (!party) return;
-      const pm = pick(onStage());
-      if (pm) tapOnStage(pm);
+    if (!onStage().length && hintShow()) return;
+    if (props.length) {
+      // a loose instrument hops toward someone who could play it
+      const P = pick(props), target = pick(onStage().filter(m => !m.inst)) || pick(musicians.filter(m => !m.inst));
+      Sound.play('boing');
+      anim(P.inner, [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-40px) rotate(-12deg)' }, { transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-20px)' }, { transform: 'translateY(0)' }], 800);
+      if (target) setTimeout(() => ghostProp(P, target), 500);
+      return;
     }
+    if (!musicians.some(m => m.inst)) {
+      Sound.play('roar');
+      anim(lionAnim, [{ transform: 'translateY(0)' }, { transform: 'translateY(-36px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-18px)' }, { transform: 'translateY(0)' }], 800);
+      anim(lion.querySelector('.bd-hat-anim'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(0)' }], 600);
+      return;
+    }
+    if (!hintShow() && party) { const pm = pick(onStage()); if (pm) tapOnStage(pm); }
   }, 1000);
 
   shuffleLineup();
@@ -1039,16 +1218,16 @@
       Sound.setMood('band');
       nextT = 0;
       if (!onStage().length) shuffleLineup();
-      setTimeout(() => sayLion(onStage().length ? ['Welcome back to the show!', 'The band is playing!'] : ['Hello! Drag a friend onto the stage!', 'Let\'s start a band!'], true), 500);
+      setTimeout(() => sayLion(onStage().length ? ['Welcome back to the show!', 'The band is playing!'] : ['Hello! Drag a friend onto the stage to sing!', 'Let\'s start a band! Who wants to sing?'], true), 500);
     },
     leave() { if (drag) endDrag({ pointerId: drag.id, cancel: true }); },
     clear() {
       [...props].forEach(P => removePropSticker(P, true));
-      musicians.forEach(m => { if (m.prop) dropProp(m); if (m.spot >= 0) leaveStage(m); });
+      musicians.forEach(m => { setInstrument(m, null); if (m.spot >= 0) leaveStage(m); });
       setTempo('normal');
     },
   });
 
   // a tiny hook so automated play-tests can drive the game
-  window.__band = { musicians, props, tapBalloon, propDropped, silly, newFriends, tickleTail, stomp, lionHug, hitFoot, foots, tapDisco, giveProp, ANIMALS, SPOTS, joinStage, leaveStage, tapLion, tapMane, tapCurtain, tapOnStage, tapSeated, ringBulb, bulbs, shuffleLineup, get party() { return party; }, get tempo() { return tempo; } };
+  window.__band = { musicians, props, tapBalloon, propDropped, giveFromLion, giveTo, lionEat, setInstrument, INSTR, silly, newFriends, tickleTail, stomp, lionHug, hitFoot, foots, tapDisco, ANIMALS, SPOTS, joinStage, leaveStage, tapLion, tapMane, tapCurtain, tapOnStage, tapSeated, ringBulb, bulbs, shuffleLineup, get party() { return party; }, get tempo() { return tempo; } };
 })();
