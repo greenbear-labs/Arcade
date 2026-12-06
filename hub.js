@@ -726,6 +726,41 @@
       ctx.fillStyle = "#1b1f27"; ctx.fillText(cyc >= 1.35 && cyc < 2.6 ? "CRUSHED! +25" : "CRASH & CRUSH", 120, 14);
       ctx.textAlign = "start";
     },
+    "hoppers-garage"(ctx, t) {
+      // A garage bay: a green grasshopper mechanic hops beside a car while a little robot floats by; sparkles when the car is fixed.
+      ctx.fillStyle = "#4fb8b0"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#5cc6bd"; for (let y = 8; y < 130; y += 22) ctx.fillRect(0, y, W, 10);
+      ctx.fillStyle = "#f2c36b"; ctx.fillRect(0, 130, W, H - 130);
+      ctx.fillStyle = "#2d2442"; ctx.fillRect(0, 128, W, 3);
+      const cyc = t % 4, fixed = cyc > 2.6;
+      // car (side view)
+      const cx = 150, cy = 132;
+      ctx.fillStyle = "#2d2442"; ctx.beginPath(); ctx.moveTo(cx - 62, cy - 10); ctx.lineTo(cx - 62, cy - 34); ctx.lineTo(cx - 30, cy - 36); ctx.lineTo(cx - 18, cy - 58); ctx.lineTo(cx + 20, cy - 58); ctx.lineTo(cx + 34, cy - 36); ctx.lineTo(cx + 62, cy - 32); ctx.lineTo(cx + 64, cy - 10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ff7eb6"; ctx.beginPath(); ctx.moveTo(cx - 59, cy - 12); ctx.lineTo(cx - 59, cy - 32); ctx.lineTo(cx - 28, cy - 34); ctx.lineTo(cx - 16, cy - 55); ctx.lineTo(cx + 18, cy - 55); ctx.lineTo(cx + 32, cy - 34); ctx.lineTo(cx + 59, cy - 30); ctx.lineTo(cx + 61, cy - 12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#bfefff"; ctx.fillRect(cx - 12, cy - 51, 12, 15); ctx.fillRect(cx + 3, cy - 51, 13, 15);
+      if (!fixed) { ctx.fillStyle = "#8a5a32"; [[-36, -24, 7], [8, -20, 6], [36, -24, 5]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(cx + x, cy + y, r, 0, 7); ctx.fill(); }); }
+      [cx - 36, cx + 36].forEach((wx) => { ctx.fillStyle = "#2d2442"; ctx.beginPath(); ctx.arc(wx, cy - 10, 13, 0, 7); ctx.fill(); ctx.fillStyle = "#d9dee8"; ctx.beginPath(); ctx.arc(wx, cy - 10, 6, 0, 7); ctx.fill(); });
+      if (fixed) { ctx.fillStyle = "#fff"; for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.6, sx = cx + Math.cos(a) * 60, sy = cy - 40 + Math.sin(a) * 22; ctx.fillRect(sx - 1, sy - 6, 3, 13); ctx.fillRect(sx - 6, sy - 1, 13, 3); } }
+      // grasshopper hopping
+      const hop = Math.abs(Math.sin(t * 3)) * 26, gx = 52, gy = 140 - hop;
+      ctx.fillStyle = "#5cb83c"; ctx.beginPath(); ctx.moveTo(gx - 6, gy - 22); ctx.lineTo(gx - 22, gy - 38 + hop * 0.4); ctx.lineTo(gx - 6, gy); ctx.lineWidth = 4; ctx.strokeStyle = "#5cb83c"; ctx.stroke();
+      ctx.fillStyle = "#3f7fe0"; ctx.fillRect(gx - 9, gy - 34, 18, 22);
+      ctx.fillStyle = "#8be05a"; ctx.beginPath(); ctx.ellipse(gx + 3, gy - 46, 14, 12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ff5a4e"; ctx.fillRect(gx - 12, gy - 58, 22, 6);
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(gx + 8, gy - 47, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = "#2d2442"; ctx.beginPath(); ctx.arc(gx + 9, gy - 46, 2.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#5cb83c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx + 4, gy - 57); ctx.quadraticCurveTo(gx + 8, gy - 74, gx + 18, gy - 72); ctx.stroke();
+      // robot helper
+      const ry = 52 + Math.sin(t * 2.5) * 6, rx = 112;
+      ctx.fillStyle = "#ffd23f"; ctx.fillRect(rx - 3, ry + 16, 6, 6 + Math.sin(t * 30) * 2);
+      ctx.fillStyle = "#ff9a3c"; ctx.fillRect(rx - 11, ry, 22, 16);
+      ctx.fillStyle = "#e8eef5"; ctx.fillRect(rx - 13, ry - 18, 26, 18);
+      ctx.fillStyle = "#263a4f"; ctx.fillRect(rx - 10, ry - 15, 20, 12);
+      ctx.fillStyle = "#5ff2ff"; ctx.fillRect(rx - 6, ry - 12, 3, 5); ctx.fillRect(rx + 3, ry - 12, 3, 5);
+      ctx.font = "9px 'Press Start 2P', monospace"; ctx.textAlign = "center";
+      ctx.fillStyle = "#2d2442"; ctx.fillText(fixed ? "ALL FIXED!" : "HOPPER'S GARAGE", 120, 14);
+      ctx.textAlign = "start";
+    },
     soon(ctx) {
       const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
       const d = img.data;
