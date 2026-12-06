@@ -803,7 +803,7 @@
   <g id="bn-bubbles" pointer-events="none"></g>
 </svg>
 
-<!-- GAME 7: the animal band. Drag animals onto the stage and they join the song. -->
+<!-- GAME 7: the animal band. Drag animals onto the stage to sing; the lion hands out instruments. -->
 <svg id="band" class="screen" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4bb0"/><stop offset=".55" stop-color="#c77dc9"/><stop offset="1" stop-color="#ffb38a"/></linearGradient>
@@ -819,7 +819,7 @@
     <circle class="star" cx="1520" cy="330" r="4" style="animation-delay:-1.8s"/><circle class="star" cx="120" cy="330" r="4" style="animation-delay:-.3s"/><circle class="star" cx="1340" cy="170" r="3" style="animation-delay:-2s"/>
   </g>
   <circle cx="190" cy="200" r="46" fill="#fff4c2" opacity=".9"/>
-  <!-- the hot-air balloon: tap it for silly instruments -->
+  <!-- the hot-air balloon: give it a poke -->
   <g id="bd-balloon" class="tap" data-act="balloon" transform="translate(330,240)"><g class="anim"><g class="bd-balloon-bob">
     <circle r="80" fill="transparent"/>
     <path d="M-22 40 L-14 72 M22 40 L14 72" stroke="#8a5a2a" stroke-width="3"/>
@@ -881,7 +881,7 @@
   <!-- string lights: tap or swipe them to play notes -->
   <g id="bd-lights"></g>
 
-  <!-- the lion bandleader (mascot): tap him to change the beat -->
+  <!-- the lion bandleader (mascot): tap him for an instrument, feed him one, tap his podium to change the beat -->
   <g id="bd-lion" class="tap" data-act="lion" transform="translate(315,800) scale(.8)"><g class="anim bd-lion-anim">
     <ellipse cy="4" rx="140" ry="22" fill="#000" opacity=".14"/>
     <g data-act="lion-stomp"><rect x="-118" y="-62" width="236" height="62" rx="12" fill="#5b8fd9" stroke="#3f6fb8" stroke-width="5"/>
@@ -901,8 +901,8 @@
       <circle cx="56" cy="-50" r="20" fill="#ffc24d" stroke="#d99a1e" stroke-width="4"/>
       <circle cx="122" cy="-153" r="6" fill="#fff6a0"/>
     </g></g>
-    <g transform="translate(0,-318)" data-act="lion-head"><g class="bd-lhead">
-      <g class="bd-mane" fill="#ff9a2e" stroke="#d96a00" stroke-width="4">
+    <g transform="translate(0,-318)"><g class="bd-lhead">
+      <g class="bd-mane" data-act="lion-head" fill="#ff9a2e" stroke="#d96a00" stroke-width="4">
         <circle cx="0" cy="-96" r="36"/><circle cx="50" cy="-82" r="36"/><circle cx="86" cy="-44" r="36"/><circle cx="98" cy="6" r="36"/><circle cx="84" cy="54" r="36"/><circle cx="46" cy="86" r="36"/>
         <circle cx="0" cy="96" r="36"/><circle cx="-46" cy="86" r="36"/><circle cx="-84" cy="54" r="36"/><circle cx="-98" cy="6" r="36"/><circle cx="-86" cy="-44" r="36"/><circle cx="-50" cy="-82" r="36"/>
         <circle r="96" stroke="none"/>

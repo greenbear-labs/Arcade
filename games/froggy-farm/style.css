@@ -248,3 +248,4 @@ html, body {
 #band .bd-float { animation: gbob 2.4s ease-in-out infinite; }
 #band .bd-wag { animation: wag .9s ease-in-out infinite; transform-origin: 50px -40px; }
 #bd-disco circle { transform-box: fill-box; transform-origin: 50% 50%; }
+#band .bd-isticker .bd-hand { display: none; }
