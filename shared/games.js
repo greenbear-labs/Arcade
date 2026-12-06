@@ -188,4 +188,14 @@ window.ARCADE_GAMES = [
     // three.js car-smashing game made for tablets. It installs as a tablet app and plays offline; coins and cars save in the player's browser.
     meta: "14 CARS",
   },
+  {
+    slug: "hoppers-garage",
+    added: "2026-12-06",
+    title: "Hopper's Garage",
+    tagline: "For little mechanics: hop between three garage bays with Hopper the grasshopper and Bolts the robot, then fix each car with quick jobs like washing off mud, bonking out dents, vacuuming the radiator, swapping a tire and pouring oil. Eight cars take turns. No losing.",
+    controls: "Tap and drag",
+    color: "#4fb8b0",
+    // Kids car-fixing game (plain HTML/canvas, sound made in code). It installs as a tablet app and plays offline; no scores.
+    meta: "AGES 3+",
+  },
 ];
