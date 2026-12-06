@@ -186,6 +186,6 @@ window.ARCADE_GAMES = [
     controls: "Tablet touch or keys",
     color: "#ffc41f",
     // three.js car-smashing game made for tablets. It installs as a tablet app and plays offline; coins and cars save in the player's browser.
-    meta: "10 CARS",
+    meta: "14 CARS",
   },
 ];

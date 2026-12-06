@@ -200,6 +200,13 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
 .rr-coins{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:1.3rem;color:var(--hazard)}
 @media (max-width:620px){ .rbtn{width:74px;height:80px} .rbtn.boost{width:120px;height:110px} .fuel{width:120px} .rc-hint{display:none} .rscore b{font-size:1.6rem} }
 
+/* icons */
+.ico{width:1.25em;height:1.25em;flex:none;display:block}
+.bl{display:flex;align-items:center;gap:10px}
+.btn{gap:10px}
+.btn.slim,.btn.big{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip .ico{width:1.3em;height:1.3em}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.4rem;color:var(--hazard);background:var(--asphalt);text-align:center;padding:20px}
 @media (prefers-reduced-motion:reduce){#toast.show{animation-duration:2.2s}}
 </style>
@@ -214,7 +221,7 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <div class="carbox drive-only"><div class="carname" id="hudCar">Pocket Coupe</div><div class="hpbar"><i id="hudHp"></i></div></div>
     </div>
     <div class="hud-tr">
-      <div class="hud-btns"><button class="chip" id="btnMute" type="button">Sound on</button><button class="chip" id="btnMenu" type="button">Menu</button></div>
+      <div class="hud-btns"><button class="chip" id="btnMute" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Sound on</span></button><button class="chip" id="btnMenu" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v10h5v-6h3v6h5V10" fill="currentColor"/></svg><span>Menu</span></button></div>
       <canvas id="minimap" class="drive-only" width="280" height="280"></canvas>
     </div>
     <div class="speedo drive-only" id="speedo"><b id="hudSpeed">0</b><span>SPEED</span></div>
@@ -237,10 +244,10 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <h1 class="logo">Crash<span>&amp; Crush</span></h1>
       <p class="tag">Drive toy cars around wild tracks, grab coins, launch off the big ramp, and feed your ride to the crusher. Smash cars to unlock bigger, faster ones.</p>
       <div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div>
-      <button class="btn" id="btnDrive" type="button">Drive <small>Open world</small></button>
-      <button class="btn blue" id="btnRamp" type="button">Ramp Launch <small>Fly into stuff</small></button>
-      <button class="btn alt" id="btnYard" type="button">Smash Yard <small>Drop cars in machines</small></button>
-      <button class="btn ghost" id="btnGarage" type="button">Garage <small>Unlock cars</small></button>
+      <button class="btn" id="btnDrive" type="button"><span class="bl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M4 11h5.5M14.5 11H20M12 14.5V20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Drive</span> <small>Open world</small></button>
+      <button class="btn blue" id="btnRamp" type="button"><span class="bl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h11L2 11z" fill="currentColor"/><path d="M14 13l5-6M16.5 15.5 21 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Ramp Launch</span> <small>Fly into stuff</small></button>
+      <button class="btn alt" id="btnYard" type="button"><span class="bl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="12" height="7" rx="1.5" fill="currentColor"/><path d="M9 10v5" stroke="currentColor" stroke-width="3"/><path d="M3 20.5h18M6 17.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Smash Yard</span> <small>Drop cars in machines</small></button>
+      <button class="btn ghost" id="btnGarage" type="button"><span class="bl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6v10.5h-19z" fill="currentColor"/><path d="M6.5 13h11M6.5 16h11M6.5 19h11" stroke="var(--ink)" stroke-width="1.8"/></svg>Garage</span> <small>Unlock cars</small></button>
       <a class="den" id="denLink" href="../../index.html" hidden>&larr; Back to the arcade</a>
     </div></div>
   </section>
@@ -250,8 +257,8 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <div class="row spread"><h2>Pick your driver</h2><div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div></div>
       <div class="grid3" id="charGrid"></div>
       <div class="row">
-        <button class="btn ghost slim" id="charBack" type="button">Back</button>
-        <button class="btn slim" id="charNext" type="button" style="flex:1">Next: pick a car</button>
+        <button class="btn ghost slim" id="charBack" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+        <button class="btn slim" id="charNext" type="button" style="flex:1;justify-content:center">Next: pick a car<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></button>
       </div>
     </div></div>
   </section>
@@ -260,7 +267,7 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
     <div class="panel"><div class="panel-in">
       <div class="row spread"><h2 id="carTitle">Pick your car</h2><div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div></div>
       <div class="cars" id="carList"></div>
-      <div class="row"><button class="btn ghost slim" id="carBack" type="button">Back</button></div>
+      <div class="row"><button class="btn ghost slim" id="carBack" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></div>
     </div></div>
     <div class="side-action">
       <div class="sa-name" id="saName"></div>
@@ -274,8 +281,8 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <div class="row spread"><h2>Pick a map</h2><div class="coinpill"><span class="coin-ico"></span><b class="js-coins">0</b></div></div>
       <div class="maps" id="mapGrid"></div>
       <div class="row">
-        <button class="btn ghost slim" id="mapBack" type="button">Back</button>
-        <button class="btn slim" id="mapGo" type="button" style="flex:1;justify-content:center">Start driving</button>
+        <button class="btn ghost slim" id="mapBack" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+        <button class="btn slim" id="mapGo" type="button" style="flex:1;justify-content:center"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Start driving</button>
       </div>
     </div></div>
   </section>
@@ -286,11 +293,11 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <div class="rscore"><span>SCORE</span><b id="rampScore">0</b></div>
       <div class="rstats"><span id="rampDist">0 m</span><span><b id="rampSpeed">0</b> mph</span></div>
     </div>
-    <div class="ramp-tr"><button class="chip" id="rampMenu" type="button">Menu</button></div>
+    <div class="ramp-tr"><button class="chip" id="rampMenu" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v10h5v-6h3v6h5V10" fill="currentColor"/></svg><span>Menu</span></button></div>
     <div class="panel ramp-panel" id="rampPanel"><div class="panel-in">
-      <div class="row spread"><p class="lbl">Pick what to smash at the bottom</p><button class="chip" id="rampCar" type="button">Car: <span id="rampCarName"></span></button></div>
+      <div class="row spread"><p class="lbl">Pick what to smash at the bottom</p><button class="chip" id="rampCar" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5V12l2.5-5h13L21 12v3.5z" fill="currentColor"/><circle cx="7" cy="17" r="2.4" fill="currentColor"/><circle cx="17" cy="17" r="2.4" fill="currentColor"/></svg><span>Car:</span> <span id="rampCarName"></span></button></div>
       <div class="tpicks" id="rampPick"></div>
-      <button class="btn big launch" id="rampLaunch" type="button">LAUNCH!</button>
+      <button class="btn big launch" id="rampLaunch" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>LAUNCH!</button>
     </div></div>
     <div id="rampCtl" hidden>
       <div class="rc-steer"><button class="rbtn" data-r="left" type="button" aria-label="Steer left">&#9664;</button><button class="rbtn" data-r="right" type="button" aria-label="Steer right">&#9654;</button></div>
@@ -302,10 +309,10 @@ h2{font-family:var(--display);font-size:1.35rem;margin:0;color:var(--hazard);let
       <div class="rr-score"><b id="rrScore">0</b><span id="rrBest">Best: 0</span></div>
       <div class="rr-rows" id="rrRows"></div>
       <div class="rr-coins"><span class="coin-ico"></span><b id="rrCoins">+0</b> coins</div>
-      <button class="btn big launch" id="rampAgain" type="button">Go again</button>
+      <button class="btn big launch" id="rampAgain" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18.5 2.5v5.5H13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Go again</button>
       <div class="row">
-        <button class="btn ghost slim" id="rampResCar" type="button" style="flex:1;justify-content:center">Change car</button>
-        <button class="btn ghost slim" id="rampResMenu" type="button" style="flex:1;justify-content:center">Menu</button>
+        <button class="btn ghost slim" id="rampResCar" type="button" style="flex:1;justify-content:center"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5V12l2.5-5h13L21 12v3.5z" fill="currentColor"/><circle cx="7" cy="17" r="2.4" fill="currentColor"/><circle cx="17" cy="17" r="2.4" fill="currentColor"/></svg>Change car</button>
+        <button class="btn ghost slim" id="rampResMenu" type="button" style="flex:1;justify-content:center"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v10h5v-6h3v6h5V10" fill="currentColor"/></svg>Menu</button>
       </div>
     </div></div>
   </section>
